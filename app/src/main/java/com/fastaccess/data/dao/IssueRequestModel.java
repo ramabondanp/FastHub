@@ -29,7 +29,6 @@ public class IssueRequestModel implements Parcelable {
     private Integer milestone;
     private String assignee;
     private List<String> labels;
-    private String base;
 
     public static IssueRequestModel clone(@NonNull Issue issue, boolean toClose) {
         IssueRequestModel model = new IssueRequestModel();
@@ -51,7 +50,6 @@ public class IssueRequestModel implements Parcelable {
             model.setLabels(Stream.of(issue.getLabels()).filter(value -> value.getName() != null)
                     .map(LabelModel::getName).collect(Collectors.toList()));
         }
-        model.setBase(issue.getBase() != null ? issue.getBase().getRef() : "master");
         model.setAssignee(issue.getAssignee() != null ? issue.getAssignee().getLogin() : null);
         model.setBody(issue.getBody());
         model.setMilestone(issue.getMilestone() != null ? issue.getMilestone().getNumber() : null);
