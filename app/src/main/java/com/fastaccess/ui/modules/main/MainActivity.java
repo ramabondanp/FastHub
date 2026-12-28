@@ -80,7 +80,6 @@ public class MainActivity extends BaseActivity<MainMvp.View, MainPresenter> impl
         setToolbarIcon(R.drawable.ic_menu);
         onInit(savedInstanceState);
         fab.setImageResource(R.drawable.ic_filter);
-        onNewIntent(getIntent());
     }
 
     @Override protected void onNewIntent(Intent intent) {
