@@ -27,11 +27,11 @@ android {
         }
     }
     namespace 'com.fastaccess'
-    compileSdk 29
+    compileSdk 34
     defaultConfig {
         applicationId "com.fastaccess.github"
         minSdk 21
-        targetSdk 29
+        targetSdk 34
         versionCode 473
         versionName "4.7.3"
         buildConfigField "String", "GITHUB_CLIENT_ID", quoted(secret('github_client_id'))
@@ -149,12 +149,13 @@ dependencies {
     implementation "com.atlassian.commonmark:commonmark-ext-gfm-tables:${commonmark}"
     implementation "com.atlassian.commonmark:commonmark-ext-ins:${commonmark}"
     implementation "com.atlassian.commonmark:commonmark-ext-yaml-front-matter:${commonmark}"
-    implementation "com.google.firebase:firebase-analytics:17.2.1"
-    implementation "com.google.firebase:firebase-inappmessaging:19.0.2"
-    implementation "com.google.firebase:firebase-messaging:20.1.0"
-    implementation "com.google.firebase:firebase-database:19.2.0"
-    implementation 'com.google.firebase:firebase-perf:19.0.4'
-    implementation "com.google.android.gms:play-services-base:17.1.0"
+    implementation platform("com.google.firebase:firebase-bom:32.8.1")
+    implementation "com.google.firebase:firebase-analytics"
+    implementation "com.google.firebase:firebase-inappmessaging"
+    implementation "com.google.firebase:firebase-messaging"
+    implementation "com.google.firebase:firebase-database"
+    implementation 'com.google.firebase:firebase-perf'
+    implementation "com.google.android.gms:play-services-base:18.3.0"
     implementation('com.github.b3er.rxfirebase:firebase-database-kotlin:11.2.0') { transitive = false }
     implementation('com.github.b3er.rxfirebase:firebase-database:11.2.0') { transitive = false }
     implementation "com.github.miguelbcr:RxBillingService:0.0.3"

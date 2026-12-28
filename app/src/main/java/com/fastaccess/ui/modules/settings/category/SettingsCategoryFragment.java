@@ -1,15 +1,11 @@
 package com.fastaccess.ui.modules.settings.category;
 
-import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import android.util.Log;
@@ -20,6 +16,7 @@ import com.fastaccess.App;
 import com.fastaccess.R;
 import com.fastaccess.data.dao.SettingsModel;
 import com.fastaccess.data.dao.model.SearchHistory;
+import com.fastaccess.helper.ActivityHelper;
 import com.fastaccess.helper.FileHelper;
 import com.fastaccess.helper.InputHelper;
 import com.fastaccess.helper.PrefGetter;
@@ -29,17 +26,14 @@ import com.fastaccess.provider.tasks.notification.NotificationSchedulerJobTask;
 import com.fastaccess.ui.base.mvp.BaseMvp;
 import com.fastaccess.ui.modules.settings.sound.NotificationSoundBottomSheet;
 import com.fastaccess.ui.modules.settings.sound.NotificationSoundMvp;
-import com.fastaccess.ui.widgets.SpannableBuilder;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
+import java.io.OutputStream;
 import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -61,7 +55,7 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
         @SettingsModel.SettingsType int getSettingsType();
     }
 
-    private static int PERMISSION_REQUEST_CODE = 128;
+    private static int BACKUP_REQUEST_CODE = 128;
     private static int RESTORE_REQUEST_CODE = 256;
     private static int SOUND_REQUEST_CODE = 257;
 
@@ -120,6 +114,7 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
                 getPreferenceScreen().addPreference(notificationRead);
                 getPreferenceScreen().addPreference(notificationSound);
                 getPreferenceScreen().addPreference(notificationSoundPath);
+                if (getActivity() != null) ActivityHelper.requestNotificationPermission(getActivity());
                 NotificationSchedulerJobTask.scheduleJob(App.getInstance(),
                         PrefGetter.getNotificationTaskDuration(), true);
             } else {
@@ -155,52 +150,12 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
         return false;
     }
 
-    @Override public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == PERMISSION_REQUEST_CODE) {
-            if (permissions[0].equals(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    Map<String, ?> settings = PrefHelper.getAll();
-                    settings.remove("token");
-                    String json = new Gson().toJson(settings);
-                    String path = Environment.getExternalStorageDirectory() + File.separator + "FastHub";
-                    File folder = new File(path);
-                    folder.mkdirs();
-                    File backup = new File(folder, "backup.json");
-                    try {
-                        backup.createNewFile();
-                        FileOutputStream outputStream = new FileOutputStream(backup);
-                        OutputStreamWriter myOutWriter = new OutputStreamWriter(outputStream);
-                        myOutWriter.append(json);
-
-                        myOutWriter.close();
-
-                        outputStream.flush();
-                        outputStream.close();
-                    } catch (IOException e) {
-                        Log.e(getTag(), "Couldn't backup: " + e.toString());
-                    }
-                    PrefHelper.set("backed_up", new SimpleDateFormat("MM/dd", Locale.ENGLISH).format(new Date()));
-                    findPreference("backup").setSummary(getString(R.string.backup_summary, getString(R.string.now)));
-                    Toasty.success(App.getInstance(), getString(R.string.backed_up)).show();
-                } else {
-                    Toasty.error(App.getInstance(), getString(R.string.permission_failed)).show();
-                }
-            } else if (permissions[0].equals(Manifest.permission.READ_EXTERNAL_STORAGE)) {
-                if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    showFileChooser();
-                } else {
-                    Toasty.error(App.getInstance(), getString(R.string.permission_failed)).show();
-                }
-            }
-        }
-
-    }
-
     @Override public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (resultCode == RESULT_OK) {
             if (requestCode == RESTORE_REQUEST_CODE) {
                 restoreData(data);
+            } else if (requestCode == BACKUP_REQUEST_CODE) {
+                if (data != null && data.getData() != null) saveBackup(data.getData());
             } else if (requestCode == SOUND_REQUEST_CODE) {
                 Uri ringtone = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
                 if (notificationSoundPath != null && notificationSoundPath.isVisible()) {
@@ -234,48 +189,40 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
 
     private void addBackup() {
         addPreferencesFromResource(R.xml.backup_settings);
-        findPreference("backup").setOnPreferenceClickListener((Preference preference) -> {
-            if (ContextCompat.checkSelfPermission(getActivity(), Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
-                Map<String, ?> preferences = PrefHelper.getAll();
-                preferences.remove("token");
-                String json = new Gson().toJson(preferences);
-                String path = FileHelper.PATH;
-                File folder = new File(path);
-                folder.mkdirs();
-                File backup = new File(folder, "backup.json");
-                try {
-                    backup.createNewFile();
-                    try (FileOutputStream outputStream = new FileOutputStream(backup)) {
-                        try (OutputStreamWriter myOutWriter = new OutputStreamWriter(outputStream)) {
-                            myOutWriter.append(json);
-                        }
-                    }
-                } catch (IOException e) {
-                    Log.e(getTag(), "Couldn't backup: " + e.toString());
-                }
-                PrefHelper.set("backed_up", new SimpleDateFormat("MM/dd", Locale.ENGLISH).format(new Date()));
-                Toasty.success(App.getInstance(), getString(R.string.backed_up)).show();
-            } else {
-                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, PERMISSION_REQUEST_CODE);
-            }
+        findPreference("backup").setOnPreferenceClickListener(preference -> {
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, "fasthub-backup.json");
+            startActivityForResult(intent, BACKUP_REQUEST_CODE);
             return true;
         });
-        if (PrefHelper.getString("backed_up") != null) {
-            findPreference("backup").setSummary(SpannableBuilder.builder()
-                    .append(getString(R.string.backup_summary, PrefHelper.getString("backed_up")))
-                    .append("\n")
-                    .append(FileHelper.PATH));
-        } else {
-            findPreference("backup").setSummary("");
-        }
+        showLastBackup();
         findPreference("restore").setOnPreferenceClickListener(preference -> {
-            if (ContextCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
-                showFileChooser();
-            } else {
-                requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSION_REQUEST_CODE);
-            }
+            showFileChooser();
             return true;
         });
+    }
+
+    private void showLastBackup() {
+        String lastBackup = PrefHelper.getString("backed_up");
+        findPreference("backup").setSummary(lastBackup != null ? getString(R.string.backup_summary, lastBackup) : "");
+    }
+
+    private void saveBackup(@NonNull Uri uri) {
+        Map<String, ?> preferences = PrefHelper.getAll();
+        PrefGetter.removeCredentials(preferences);
+        try (OutputStream stream = App.getInstance().getContentResolver().openOutputStream(uri)) {
+            if (stream == null) throw new IOException("Can't open " + uri);
+            stream.write(new Gson().toJson(preferences).getBytes("UTF-8"));
+        } catch (IOException e) {
+            Log.e(getTag(), "Couldn't backup: " + e.toString());
+            Toasty.error(App.getInstance(), getString(R.string.error)).show();
+            return;
+        }
+        PrefHelper.set("backed_up", new SimpleDateFormat("MM/dd", Locale.ENGLISH).format(new Date()));
+        showLastBackup();
+        Toasty.success(App.getInstance(), getString(R.string.backed_up)).show();
     }
 
     private void addCustomization() {
@@ -351,7 +298,9 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
                 Map<String, ?> savedPref = gson.fromJson(json.toString(), typeOfHashMap);
                 if (savedPref != null && !savedPref.isEmpty()) {
                     for (Map.Entry<String, ?> stringEntry : savedPref.entrySet()) {
-                        PrefHelper.set(stringEntry.getKey(), stringEntry.getValue());
+                        Object value = stringEntry.getValue();
+                        // Gson reads every number as a double, while the app only saves whole numbers.
+                        PrefHelper.set(stringEntry.getKey(), value instanceof Double ? (Object) ((Double) value).intValue() : value);
                     }
                 }
                 callback.onThemeChanged();

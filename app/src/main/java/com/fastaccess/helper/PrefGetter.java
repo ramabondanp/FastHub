@@ -14,6 +14,7 @@ import com.fastaccess.R;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.Map;
 
 /**
  * Created by Kosh on 10 Nov 2016, 3:43 PM
@@ -359,6 +360,15 @@ public class PrefGetter {
                 return DEEP_ORANGE;
         }
         return BLUE;
+    }
+
+    /**
+     * What gives access to an account does not belong in a backup file.
+     */
+    public static void removeCredentials(@NonNull Map<String, ?> preferences) {
+        for (String key : new String[]{TOKEN, ENTERPRISE_TOKEN, OTP_CODE, ENTERPRISE_OTP_CODE}) {
+            preferences.remove(key);
+        }
     }
 
     @NonNull public static String getAppLanguage() {

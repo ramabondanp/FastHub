@@ -5,8 +5,6 @@ import android.database.Cursor;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.Environment;
-import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +13,11 @@ import com.fastaccess.R;
 import com.fastaccess.data.dao.NotificationSoundModel;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 
 /**
@@ -22,28 +25,23 @@ import java.util.ArrayList;
  */
 public class FileHelper {
 
-    public static final String PATH = Environment.getExternalStorageDirectory() + File.separator + "FastHub";
-
     public static final long ONE_MB = 1048576L;
 
-    @Nullable public static String getPath(@NonNull Context context, @NonNull Uri uri) {
-        String filePath = null;
-        try {
-            String wholeID = DocumentsContract.getDocumentId(uri);
-            String id = wholeID.split(":")[1];
-            String[] column = {MediaStore.Images.Media.DATA};
-            String sel = MediaStore.Images.Media._ID + "=?";
-            try (Cursor cursor = context.getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    column, sel, new String[]{id}, null)) {
-                if (cursor != null) {
-                    int columnIndex = cursor.getColumnIndex(column[0]);
-                    if (cursor.moveToFirst()) {
-                        filePath = cursor.getString(columnIndex);
-                    }
-                }
-            }
-        } catch (Exception ignored) {}
-        return filePath;
+    /**
+     * Copies what the user picked into the cache of the app, as Android does not give access to the picked file itself.
+     */
+    @NonNull public static File copyToCache(@NonNull Context context, @NonNull Uri uri) throws IOException {
+        File file = File.createTempFile("picked", null, context.getCacheDir());
+        try (InputStream input = context.getContentResolver().openInputStream(uri); OutputStream output = new FileOutputStream(file)) {
+            if (input == null) throw new FileNotFoundException(uri.toString());
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+        } catch (IOException | RuntimeException e) {
+            file.delete();
+            throw e;
+        }
+        return file;
     }
 
     @NonNull public static String getRingtoneName(@NonNull Context context, @Nullable Uri uri) {

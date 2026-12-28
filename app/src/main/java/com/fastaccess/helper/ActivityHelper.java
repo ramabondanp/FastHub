@@ -11,6 +11,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -206,7 +207,18 @@ public class ActivityHelper {
         }, 1);
     }
 
+    public static void requestNotificationPermission(@NonNull Activity activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && !isPermissionGranted(activity, Manifest.permission.POST_NOTIFICATIONS)) {
+            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+        }
+    }
+
+    /**
+     * Only needed up to Android 9. Later versions let an app download without it, and do not grant it anymore.
+     */
     public static boolean checkAndRequestReadWritePermission(@NonNull Activity activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return true;
         if (!isReadWritePermissionIsGranted(activity)) {
             requestReadWritePermission(activity);
             return false;

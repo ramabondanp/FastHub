@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 
 import com.fastaccess.ui.base.mvp.BaseMvp;
 
-import java.io.File;
+import android.net.Uri;
 
 /**
  * Created by Kosh on 15 Apr 2017, 9:06 PM
@@ -22,6 +22,6 @@ public interface EditorLinkImageMvp {
     }
 
     interface Presenter {
-        void onSubmit(@Nullable String title, @NonNull File file);
+        void onSubmit(@Nullable String title, @NonNull Uri uri);
     }
 }

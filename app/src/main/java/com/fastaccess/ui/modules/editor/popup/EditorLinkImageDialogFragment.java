@@ -9,23 +9,18 @@ import androidx.annotation.Nullable;
 import com.google.android.material.textfield.TextInputLayout;
 import android.view.View;
 
-import com.fastaccess.App;
 import com.fastaccess.R;
-import com.fastaccess.helper.ActivityHelper;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.Bundler;
-import com.fastaccess.helper.FileHelper;
 import com.fastaccess.helper.InputHelper;
 import com.fastaccess.ui.base.BaseDialogFragment;
 import com.fastaccess.ui.widgets.FontButton;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
 
 import butterknife.BindView;
 import butterknife.OnClick;
-import es.dmoral.toasty.Toasty;
 
 /**
  * Created by Kosh on 15 Apr 2017, 9:14 PM
@@ -91,23 +86,16 @@ public class EditorLinkImageDialogFragment extends BaseDialogFragment<EditorLink
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == Activity.RESULT_OK && requestCode == BundleConstant.REQUEST_CODE) {
             if (data != null && data.getData() != null) {
-                String path = FileHelper.getPath(getContext(), data.getData());
-                if (!InputHelper.isEmpty(path)) {
-                    getPresenter().onSubmit(InputHelper.toString(title), new File(path));
-                } else {
-                    Toasty.error(App.getInstance(), getString(R.string.failed_selecting_image)).show();
-                }
+                getPresenter().onSubmit(InputHelper.toString(title), data.getData());
             }
         }
     }
 
     @OnClick(R.id.select) public void onSelectClicked() {
-        if (ActivityHelper.checkAndRequestReadWritePermission(getActivity())) {
-            Intent intent = new Intent();
-            intent.setType("image/*");
-            intent.setAction(Intent.ACTION_GET_CONTENT);
-            startActivityForResult(Intent.createChooser(intent, getString(R.string.select_picture)), BundleConstant.REQUEST_CODE);
-        }
+        Intent intent = new Intent();
+        intent.setType("image/*");
+        intent.setAction(Intent.ACTION_GET_CONTENT);
+        startActivityForResult(Intent.createChooser(intent, getString(R.string.select_picture)), BundleConstant.REQUEST_CODE);
     }
 
     @OnClick(R.id.cancel) public void onCancelClicked() {
