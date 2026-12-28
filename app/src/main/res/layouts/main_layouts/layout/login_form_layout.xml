@@ -60,36 +60,11 @@
                     android:paddingTop="@dimen/spacing_normal">
 
                     <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/username"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/spacing_xs_large"
-                        android:hint="@string/username">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/usernameEditText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="text"
-                            android:maxLines="1"/>
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.fastaccess.ui.widgets.FontCheckbox
-                        android:id="@+id/accessTokenCheckbox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_marginBottom="@dimen/spacing_xs_large"
-                        android:text="@string/access_token"
-                        android:visibility="gone"
-                        tools:visibility="visible"/>
-
-                    <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/password"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="@dimen/spacing_xs_large"
-                        android:hint="@string/password"
+                        android:hint="@string/access_token"
                         app:passwordToggleEnabled="true"
                         app:passwordToggleTint="?colorAccent">
 
@@ -99,24 +74,6 @@
                             android:layout_height="wrap_content"
                             android:imeOptions="actionSend"
                             android:inputType="textPassword"
-                            android:maxLines="1"/>
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/twoFactor"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/spacing_xs_large"
-                        android:hint="@string/twoFactor"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/twoFactorEditText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:imeOptions="actionSend"
-                            android:inputType="number"
                             android:maxLines="1"/>
                     </com.google.android.material.textfield.TextInputLayout>
 

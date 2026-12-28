@@ -17,11 +17,7 @@ public interface LoginMvp {
 
     interface View extends BaseMvp.FAView {
 
-        void onRequire2Fa();
-
-        void onEmptyUserName(boolean isEmpty);
-
-        void onEmptyPassword(boolean isEmpty);
+        void onEmptyToken(boolean isEmpty);
 
         void onEmptyEndpoint(boolean isEmpty);
 
@@ -38,8 +34,6 @@ public interface LoginMvp {
 
         void onUserResponse(@Nullable Login response);
 
-        void login(@NonNull String username, @NonNull String password,
-                   @Nullable String twoFactorCode, boolean isBasicAuth,
-                   @Nullable String endpoint);
+        void login(@NonNull String token, @Nullable String endpoint);
     }
 }

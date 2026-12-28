@@ -33,37 +33,38 @@ public class LoginProvider {
             .setPrettyPrinting()
             .create();
 
-    private static OkHttpClient provideOkHttpClient(@Nullable String authToken, @Nullable String otp) {
+    private static OkHttpClient provideOkHttpClient(@Nullable String authToken) {
         OkHttpClient.Builder client = new OkHttpClient.Builder();
         if (BuildConfig.DEBUG) {
+            // No bodies or headers here, they carry the client secret and the access token.
             client.addInterceptor(new HttpLoggingInterceptor()
-                    .setLevel(HttpLoggingInterceptor.Level.BODY));
+                    .setLevel(HttpLoggingInterceptor.Level.BASIC));
         }
-        client.addInterceptor(new AuthenticationInterceptor(authToken, otp));
+        if (authToken != null) {
+            client.addInterceptor(new AuthenticationInterceptor(authToken));
+        }
         return client.build();
     }
 
-    private static Retrofit provideRetrofit(@Nullable String authToken, @Nullable String otp, @Nullable String enterpriseUrl) {
+    private static LoginRestService provideService(@NonNull String baseUrl, @Nullable String authToken) {
         return new Retrofit.Builder()
-                .baseUrl(InputHelper.isEmpty(enterpriseUrl) ? BuildConfig.REST_URL : LinkParserHelper.getEndpoint(enterpriseUrl))
-                .client(provideOkHttpClient(authToken, otp))
-                .addConverterFactory(new GithubResponseConverter(gson))
-                .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
-                .build();
-    }
-
-    public static LoginRestService getLoginRestService() {
-        return new Retrofit.Builder()
-                .baseUrl("https://github.com/login/oauth/")
-                .client(provideOkHttpClient(null, null))
+                .baseUrl(baseUrl)
+                .client(provideOkHttpClient(authToken))
                 .addConverterFactory(new GithubResponseConverter(gson))
                 .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
                 .build()
                 .create(LoginRestService.class);
     }
 
-    @NonNull public static LoginRestService getLoginRestService(@NonNull String authToken, @Nullable String otp,
-                                                                @Nullable String endpoint) {
-        return provideRetrofit(authToken, otp, endpoint).create(LoginRestService.class);
+    /**
+     * Exchanges an OAuth code. Sends no Authorization header, so the account in use is not involved.
+     */
+    @NonNull public static LoginRestService getOAuthRestService() {
+        return provideService("https://github.com/login/oauth/", null);
+    }
+
+    @NonNull public static LoginRestService getLoginRestService(@NonNull String authToken, @Nullable String enterpriseUrl) {
+        return provideService(InputHelper.isEmpty(enterpriseUrl) ? BuildConfig.REST_URL
+                                                                 : LinkParserHelper.getEndpoint(enterpriseUrl), authToken);
     }
 }

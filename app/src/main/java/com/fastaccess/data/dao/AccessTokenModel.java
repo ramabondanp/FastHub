@@ -19,6 +19,7 @@ public class AccessTokenModel implements Parcelable {
     private String hashedToken;
     private String accessToken;
     private String tokenType;
+    private String errorDescription;
 
     @Override public int describeContents() { return 0; }
 
@@ -28,6 +29,7 @@ public class AccessTokenModel implements Parcelable {
         dest.writeString(this.hashedToken);
         dest.writeString(this.accessToken);
         dest.writeString(this.tokenType);
+        dest.writeString(this.errorDescription);
     }
 
     private AccessTokenModel(Parcel in) {
@@ -36,6 +38,7 @@ public class AccessTokenModel implements Parcelable {
         this.hashedToken = in.readString();
         this.accessToken = in.readString();
         this.tokenType = in.readString();
+        this.errorDescription = in.readString();
     }
 
     public static final Creator<AccessTokenModel> CREATOR = new Creator<AccessTokenModel>() {

@@ -171,6 +171,8 @@ dependencies {
     debugImplementation 'com.github.whataa:pandora:2.0.6'
     releaseImplementation 'com.github.whataa:pandora-no-op:2.0.3'
 
+    testImplementation "junit:junit:${junitVersion}"
+
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
 
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"

@@ -12,7 +12,6 @@ import com.google.android.material.textfield.TextInputLayout;
 import android.view.View;
 import android.widget.ProgressBar;
 
-import com.evernote.android.state.State;
 import com.fastaccess.App;
 import com.fastaccess.BuildConfig;
 import com.fastaccess.R;
@@ -26,17 +25,14 @@ import com.fastaccess.helper.Logger;
 import com.fastaccess.ui.base.BaseActivity;
 import com.fastaccess.ui.modules.login.chooser.LoginChooserActivity;
 import com.fastaccess.ui.modules.main.donation.DonateActivity;
-import com.fastaccess.ui.widgets.FontCheckbox;
 import com.fastaccess.ui.widgets.dialog.MessageDialogView;
 import com.miguelbcr.io.rx_billing_service.RxBillingService;
 import com.miguelbcr.io.rx_billing_service.entities.ProductType;
 import com.miguelbcr.io.rx_billing_service.entities.Purchase;
 
 import butterknife.BindView;
-import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.OnEditorAction;
-import es.dmoral.toasty.Toasty;
 import io.reactivex.functions.Action;
 
 /**
@@ -45,22 +41,15 @@ import io.reactivex.functions.Action;
 
 public class LoginActivity extends BaseActivity<LoginMvp.View, LoginPresenter> implements LoginMvp.View {
 
-    @BindView(R.id.usernameEditText) TextInputEditText usernameEditText;
-    @BindView(R.id.username) TextInputLayout username;
     @BindView(R.id.passwordEditText) TextInputEditText passwordEditText;
     @BindView(R.id.password) TextInputLayout password;
-    @BindView(R.id.twoFactor) TextInputLayout twoFactor;
-    @BindView(R.id.twoFactorEditText) TextInputEditText twoFactorEditText;
     @BindView(R.id.login) FloatingActionButton login;
     @BindView(R.id.progress) ProgressBar progress;
-    @BindView(R.id.accessTokenCheckbox) FontCheckbox accessTokenCheckbox;
     @BindView(R.id.endpoint) TextInputLayout endpoint;
-    @State boolean isBasicAuth;
 
     public static void startOAuth(@NonNull Activity activity) {
         Intent intent = new Intent(activity, LoginActivity.class);
         intent.putExtras(Bundler.start()
-                .put(BundleConstant.YES_NO_EXTRA, true)
                 .put(BundleConstant.EXTRA_TWO, true)
                 .end());
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -68,14 +57,9 @@ public class LoginActivity extends BaseActivity<LoginMvp.View, LoginPresenter> i
         activity.finish();
     }
 
-    public static void start(@NonNull Activity activity, boolean isBasicAuth) {
-        start(activity, isBasicAuth, false);
-    }
-
-    public static void start(@NonNull Activity activity, boolean isBasicAuth, boolean isEnterprise) {
+    public static void start(@NonNull Activity activity, boolean isEnterprise) {
         Intent intent = new Intent(activity, LoginActivity.class);
         intent.putExtras(Bundler.start()
-                .put(BundleConstant.YES_NO_EXTRA, isBasicAuth)
                 .put(BundleConstant.IS_ENTERPRISE, isEnterprise)
                 .end());
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -97,25 +81,12 @@ public class LoginActivity extends BaseActivity<LoginMvp.View, LoginPresenter> i
         doLogin();
     }
 
-    @OnCheckedChanged(R.id.accessTokenCheckbox) void onCheckChanged(boolean checked) {
-        isBasicAuth = !checked;
-        password.setHint(checked ? getString(R.string.access_token) : getString(R.string
-                .password));
-    }
-
     @OnEditorAction(R.id.passwordEditText) public boolean onSendPassword() {
-        if (twoFactor.getVisibility() == View.VISIBLE) {
-            twoFactorEditText.requestFocus();
-        } else if (endpoint.getVisibility() == View.VISIBLE) {
+        if (endpoint.getVisibility() == View.VISIBLE) {
             endpoint.requestFocus();
         } else {
             doLogin();
         }
-        return true;
-    }
-
-    @OnEditorAction(R.id.twoFactorEditText) public boolean onSend2FA() {
-        doLogin();
         return true;
     }
 
@@ -144,17 +115,7 @@ public class LoginActivity extends BaseActivity<LoginMvp.View, LoginPresenter> i
         return new LoginPresenter();
     }
 
-    @Override public void onEmptyUserName(boolean isEmpty) {
-        username.setError(isEmpty ? getString(R.string.required_field) : null);
-    }
-
-    @Override public void onRequire2Fa() {
-        Toasty.warning(App.getInstance(), getString(R.string.two_factors_otp_error)).show();
-        twoFactor.setVisibility(View.VISIBLE);
-        hideProgress();
-    }
-
-    @Override public void onEmptyPassword(boolean isEmpty) {
+    @Override public void onEmptyToken(boolean isEmpty) {
         password.setError(isEmpty ? getString(R.string.required_field) : null);
     }
 
@@ -174,14 +135,11 @@ public class LoginActivity extends BaseActivity<LoginMvp.View, LoginPresenter> i
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) {
             if (getIntent() != null && getIntent().getExtras() != null) {
-                isBasicAuth = getIntent().getExtras().getBoolean(BundleConstant.YES_NO_EXTRA);
-                password.setHint(isBasicAuth ? getString(R.string.password) : getString(R.string.access_token));
                 if (getIntent().getExtras().getBoolean(BundleConstant.EXTRA_TWO)) {
                     onOpenBrowser();
                 }
             }
         }
-        accessTokenCheckbox.setVisibility(isEnterprise() ? View.VISIBLE : View.GONE);
         endpoint.setVisibility(isEnterprise() ? View.VISIBLE : View.GONE);
     }
 
@@ -253,10 +211,7 @@ public class LoginActivity extends BaseActivity<LoginMvp.View, LoginPresenter> i
 
     private void doLogin() {
         if (progress.getVisibility() == View.GONE) {
-            getPresenter().login(InputHelper.toString(username),
-                    InputHelper.toString(password),
-                    InputHelper.toString(twoFactor),
-                    isBasicAuth, InputHelper.toString(endpoint));
+            getPresenter().login(InputHelper.toString(password), InputHelper.toString(endpoint));
         }
     }
 }

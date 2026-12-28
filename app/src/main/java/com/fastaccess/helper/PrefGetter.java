@@ -77,6 +77,8 @@ public class PrefGetter {
     private static final String WHATS_NEW_VERSION = "whats_new";
     private static final String ADS = "enable_ads";
     private static final String TOKEN = "token";
+    private static final String OAUTH_STATE = "oauth_state";
+    private static final String OAUTH_CODE_VERIFIER = "oauth_code_verifier";
     private static final String ENTERPRISE_TOKEN = "enterprise_token";
     private static final String USER_ICON_GUIDE = "user_icon_guide";
     private static final String RELEASE_GUIDE = "release_guide";
@@ -132,6 +134,20 @@ public class PrefGetter {
 
     public static String getOtpCode() {
         return PrefHelper.getString(OTP_CODE);
+    }
+
+    // Persisted because the process can be killed while the user is in the browser.
+    public static void setOAuthRequest(@Nullable String state, @Nullable String codeVerifier) {
+        PrefHelper.set(OAUTH_STATE, state);
+        PrefHelper.set(OAUTH_CODE_VERIFIER, codeVerifier);
+    }
+
+    @Nullable public static String getOAuthState() {
+        return PrefHelper.getString(OAUTH_STATE);
+    }
+
+    @Nullable public static String getOAuthCodeVerifier() {
+        return PrefHelper.getString(OAUTH_CODE_VERIFIER);
     }
 
     public static void setOtpCode(@Nullable String otp) {

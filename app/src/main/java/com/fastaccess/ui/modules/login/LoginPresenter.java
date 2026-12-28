@@ -5,22 +5,16 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.fastaccess.BuildConfig;
 import com.fastaccess.R;
 import com.fastaccess.data.dao.AccessTokenModel;
-import com.fastaccess.data.dao.AuthModel;
 import com.fastaccess.data.dao.model.Login;
 import com.fastaccess.helper.GithubConfigHelper;
 import com.fastaccess.helper.InputHelper;
+import com.fastaccess.helper.OAuthHelper;
 import com.fastaccess.helper.PrefGetter;
 import com.fastaccess.provider.rest.LoginProvider;
 import com.fastaccess.provider.rest.RestProvider;
 import com.fastaccess.ui.base.mvp.presenter.BasePresenter;
-
-import java.util.Arrays;
-
-import okhttp3.Credentials;
-import retrofit2.HttpException;
 
 /**
  * Created by Kosh on 09 Nov 2016, 9:43 PM
@@ -37,28 +31,22 @@ public class LoginPresenter extends BasePresenter<LoginMvp.View> implements Logi
     }
 
     @Override public void onError(@NonNull Throwable throwable) {
-        if (RestProvider.getErrorCode(throwable) == 401 && throwable instanceof HttpException) {
-            retrofit2.Response response = ((HttpException) throwable).response();
-            if (response != null && response.headers() != null) {
-                String twoFaToken = response.headers().get("X-GitHub-OTP");
-                if (twoFaToken != null) {
-                    sendToView(LoginMvp.View::onRequire2Fa);
-                    return;
-                } else {
-                    sendToView(view -> view.showMessage(R.string.error, R.string.failed_login));
-                    return;
-                }
-            }
+        if (RestProvider.getErrorCode(throwable) == 401) {
+            sendToView(view -> view.showMessage(R.string.error, R.string.failed_login));
+            return;
         }
         sendToView(view -> view.showErrorMessage(throwable.getMessage()));
     }
 
     @Override public void onTokenResponse(@Nullable AccessTokenModel modelResponse) {
         if (modelResponse != null) {
-            String token = modelResponse.getToken() != null ? modelResponse.getToken() : modelResponse.getAccessToken();
-            if (!InputHelper.isEmpty(token)) {
-                PrefGetter.setToken(token);
-                makeRestCall(RestProvider.getUserService(false).getUser(), this::onUserResponse);
+            if (!InputHelper.isEmpty(modelResponse.getAccessToken())) {
+                loginWithToken(modelResponse.getAccessToken(), null);
+                return;
+            }
+            // GitHub reports a rejected code or wrong client credentials with HTTP 200 and an error body.
+            if (!InputHelper.isEmpty(modelResponse.getErrorDescription())) {
+                sendToView(view -> view.showErrorMessage(modelResponse.getErrorDescription()));
                 return;
             }
         }
@@ -66,6 +54,9 @@ public class LoginPresenter extends BasePresenter<LoginMvp.View> implements Logi
     }
 
     @NonNull @Override public Uri getAuthorizationUrl() {
+        String state = OAuthHelper.randomToken();
+        String codeVerifier = OAuthHelper.randomToken();
+        PrefGetter.setOAuthRequest(state, codeVerifier);
         return new Uri.Builder().scheme("https")
                 .authority("github.com")
                 .appendPath("login")
@@ -74,25 +65,36 @@ public class LoginPresenter extends BasePresenter<LoginMvp.View> implements Logi
                 .appendQueryParameter("client_id", GithubConfigHelper.getClientId())
                 .appendQueryParameter("redirect_uri", GithubConfigHelper.getRedirectUrl())
                 .appendQueryParameter("scope", "user,repo,gist,notifications,read:org")
-                .appendQueryParameter("state", BuildConfig.APPLICATION_ID)
+                .appendQueryParameter("state", state)
+                .appendQueryParameter("code_challenge", OAuthHelper.codeChallenge(codeVerifier))
+                .appendQueryParameter("code_challenge_method", "S256")
                 .build();
     }
 
     @Override public void onHandleAuthIntent(@Nullable Intent intent) {
-        if (intent != null && intent.getData() != null) {
-            Uri uri = intent.getData();
-            if (uri.toString().startsWith(GithubConfigHelper.getRedirectUrl())) {
-                String tokenCode = uri.getQueryParameter("code");
-                if (!InputHelper.isEmpty(tokenCode)) {
-                    makeRestCall(LoginProvider.getLoginRestService().getAccessToken(tokenCode,
-                            GithubConfigHelper.getClientId(), GithubConfigHelper.getSecret(),
-                            BuildConfig.APPLICATION_ID, GithubConfigHelper.getRedirectUrl()),
-                            this::onTokenResponse);
-                } else {
-                    sendToView(view -> view.showMessage(R.string.error, R.string.error));
-                }
-            }
+        if (intent == null || intent.getData() == null) return;
+        Uri uri = intent.getData();
+        if (!uri.toString().startsWith(GithubConfigHelper.getRedirectUrl())) return;
+        String state = PrefGetter.getOAuthState();
+        String codeVerifier = PrefGetter.getOAuthCodeVerifier();
+        if (InputHelper.isEmpty(state) || InputHelper.isEmpty(codeVerifier) || !state.equals(uri.getQueryParameter("state"))) {
+            // Not the answer to a login this app started.
+            sendToView(view -> view.showMessage(R.string.error, R.string.failed_login));
+            return;
         }
+        PrefGetter.setOAuthRequest(null, null);
+        String code = uri.getQueryParameter("code");
+        if (InputHelper.isEmpty(code)) {
+            String description = uri.getQueryParameter("error_description");
+            if (InputHelper.isEmpty(description)) {
+                sendToView(view -> view.showMessage(R.string.error, R.string.failed_login));
+            } else {
+                sendToView(view -> view.showErrorMessage(description));
+            }
+            return;
+        }
+        makeRestCall(LoginProvider.getOAuthRestService().getAccessToken(code, GithubConfigHelper.getClientId(),
+                GithubConfigHelper.getSecret(), GithubConfigHelper.getRedirectUrl(), codeVerifier), this::onTokenResponse);
     }
 
     @Override public void onUserResponse(@Nullable Login userModel) {
@@ -104,55 +106,35 @@ public class LoginPresenter extends BasePresenter<LoginMvp.View> implements Logi
         sendToView(view -> view.showMessage(R.string.error, R.string.failed_login));
     }
 
-    @Override public void login(@NonNull String username, @NonNull String password, @Nullable String twoFactorCode,
-                                boolean isBasicAuth, @Nullable String endpoint) {
-        boolean usernameIsEmpty = InputHelper.isEmpty(username);
-        boolean passwordIsEmpty = InputHelper.isEmpty(password);
-        boolean endpointIsEmpty = InputHelper.isEmpty(endpoint) && isEnterprise();
+    @Override public void login(@NonNull String token, @Nullable String endpoint) {
         if (getView() == null) return;
-        getView().onEmptyUserName(usernameIsEmpty);
-        getView().onEmptyPassword(passwordIsEmpty);
+        String trimmedToken = token.trim();
+        boolean tokenIsEmpty = InputHelper.isEmpty(trimmedToken);
+        boolean endpointIsEmpty = InputHelper.isEmpty(endpoint) && isEnterprise();
+        getView().onEmptyToken(tokenIsEmpty);
         getView().onEmptyEndpoint(endpointIsEmpty);
-        if ((!usernameIsEmpty && !passwordIsEmpty)) {
-            try {
-                String authToken = Credentials.basic(username, password);
-                if (isBasicAuth && !isEnterprise()) {
-                    AuthModel authModel = new AuthModel();
-                    authModel.setScopes(Arrays.asList("user", "repo", "gist", "notifications", "read:org"));
-                    authModel.setNote(BuildConfig.APPLICATION_ID);
-                    authModel.setClientSecret(GithubConfigHelper.getSecret());
-                    authModel.setClientId(GithubConfigHelper.getClientId());
-                    authModel.setNoteUrl(GithubConfigHelper.getRedirectUrl());
-                    if (!InputHelper.isEmpty(twoFactorCode)) {
-                        authModel.setOtpCode(twoFactorCode);
-                    }
-                    makeRestCall(LoginProvider.getLoginRestService(authToken, twoFactorCode, null).login(authModel), accessTokenModel -> {
-                        if (!InputHelper.isEmpty(twoFactorCode)) {
-                            PrefGetter.setOtpCode(twoFactorCode);
-                        }
-                        onTokenResponse(accessTokenModel);
-                    });
-                } else {
-                    accessTokenLogin(password, endpoint, twoFactorCode, authToken);
-                }
-            } catch (Exception e) {
-                sendToView(view -> view.showMessage("Error", "The app was about to crash!!(" + e.getMessage() + ")"));
-            }
+        if (tokenIsEmpty || endpointIsEmpty) return;
+        try {
+            loginWithToken(trimmedToken, isEnterprise() ? endpoint.trim() : null);
+        } catch (IllegalArgumentException e) { // malformed endpoint url or token
+            sendToView(view -> view.showErrorMessage(e.getMessage()));
         }
     }
 
-    private void accessTokenLogin(@NonNull String password, @Nullable String endpoint, @Nullable String otp,
-                                  @NonNull String authToken) {
-        makeRestCall(LoginProvider.getLoginRestService(authToken, otp, endpoint).loginAccessToken(),
-                login -> {
-                    if (!isEnterprise()) {
-                        PrefGetter.setToken(password);
-                    } else {
-                        PrefGetter.setEnterpriseOtpCode(otp);
-                        PrefGetter.setTokenEnterprise(authToken);
-                        PrefGetter.setEnterpriseUrl(endpoint);
-                    }
-                    onUserResponse(login);
-                });
+    /**
+     * The token is only stored once GitHub accepted it, a failed attempt must not break the account in use.
+     */
+    private void loginWithToken(@NonNull String token, @Nullable String endpoint) {
+        makeRestCall(LoginProvider.getLoginRestService(token, endpoint).getUser(), login -> {
+            if (isEnterprise()) {
+                PrefGetter.setEnterpriseOtpCode(null);
+                PrefGetter.setTokenEnterprise(token);
+                PrefGetter.setEnterpriseUrl(endpoint);
+            } else {
+                PrefGetter.setOtpCode(null);
+                PrefGetter.setToken(token);
+            }
+            onUserResponse(login);
+        });
     }
 }
