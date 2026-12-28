@@ -61,7 +61,7 @@
         android:drawableStart="@drawable/asl_follow"
         android:text="@string/follow"
         android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColor="@color/white"
+        android:textColor="?colorOnPrimary"
         android:visibility="gone"
         tools:visibility="visible"/>
 </LinearLayout>

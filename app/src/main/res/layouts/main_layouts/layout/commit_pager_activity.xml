@@ -34,7 +34,7 @@
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?colorPrimary"
+                    android:background="?colorSurface"
                     android:minHeight="?actionBarSize"
                     android:theme="?android:toolbarStyle">
 
@@ -91,7 +91,7 @@
                     android:id="@+id/tabs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?colorPrimary"
+                    android:background="?colorSurface"
                     app:tabSelectedTextColor="?colorAccent"
                     app:tabTextColor="?android:textColorTertiary"/>
             </com.google.android.material.appbar.AppBarLayout>
@@ -130,7 +130,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:background="@drawable/circle_shape"
-                        android:backgroundTint="?colorPrimary"
+                        android:backgroundTint="?colorSurfaceContainerHigh"
                         android:gravity="center"
                         android:minHeight="24dp"
                         android:minWidth="24dp"
@@ -168,7 +168,7 @@
                 android:layout_gravity="end|bottom"
                 android:layout_margin="@dimen/fab_margin"
                 android:src="@drawable/ic_comment"
-                android:tint="@color/white"
+                app:tint="?colorOnPrimaryContainer"
                 app:fabSize="auto"/>
 
         </androidx.coordinatorlayout.widget.CoordinatorLayout>

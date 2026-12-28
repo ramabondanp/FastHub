@@ -12,7 +12,7 @@
         android:id="@+id/tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorPrimary"
+        android:background="?colorSurface"
         android:clipToPadding="false"
         android:elevation="@dimen/spacing_micro"
         android:paddingStart="@dimen/keyline_1"

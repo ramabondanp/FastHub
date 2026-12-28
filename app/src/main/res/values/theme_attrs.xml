@@ -8,4 +8,8 @@
     <attr name="patch_ref" format="color"/>
     <attr name="dividerColor" format="color|reference"/>
     <attr name="comment_box_style" format="reference"/>
+    <attr name="accent_100" format="color"/>
+    <attr name="accent_200" format="color"/>
+    <attr name="accent_700" format="color"/>
+    <attr name="accent_900" format="color"/>
 </resources>

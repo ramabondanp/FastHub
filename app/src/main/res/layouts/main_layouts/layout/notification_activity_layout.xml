@@ -22,7 +22,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?actionBarSize"
-                android:background="?colorPrimary"
+                android:background="?colorSurface"
                 android:theme="?android:toolbarStyle"
                 app:layout_scrollFlags="scroll|enterAlways"
                 app:popupTheme="?android:toolbarStyle"/>
@@ -31,7 +31,7 @@
                 android:id="@+id/tabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?colorPrimary"
+                android:background="?colorSurface"
                 app:tabMode="fixed"
                 app:tabSelectedTextColor="?colorAccent"
                 app:tabTextColor="?android:textColorTertiary"/>

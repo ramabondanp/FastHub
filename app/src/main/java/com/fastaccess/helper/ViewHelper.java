@@ -36,12 +36,12 @@ import java.util.Arrays;
  */
 public class ViewHelper {
 
-    @ColorInt public static int getPrimaryDarkColor(@NonNull Context context) {
-        return getColorAttr(context, R.attr.colorPrimaryDark);
+    @ColorInt public static int getSurfaceContainerColor(@NonNull Context context) {
+        return getColorAttr(context, R.attr.colorSurfaceContainer);
     }
 
-    @ColorInt public static int getPrimaryColor(@NonNull Context context) {
-        return getColorAttr(context, R.attr.colorPrimary);
+    @ColorInt public static int getSurfaceColor(@NonNull Context context) {
+        return getColorAttr(context, R.attr.colorSurface);
     }
 
     @ColorInt public static int getPrimaryTextColor(@NonNull Context context) {

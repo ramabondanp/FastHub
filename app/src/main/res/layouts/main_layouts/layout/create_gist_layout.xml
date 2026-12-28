@@ -97,7 +97,7 @@
                 android:layout_margin="@dimen/fab_margin"
                 android:contentDescription="@string/create_secret_gist"
                 android:src="@drawable/ic_incognito"
-                android:tint="@color/white"/>
+                app:tint="?colorOnPrimaryContainer"/>
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/createPublicGist"
@@ -106,7 +106,7 @@
                 android:layout_margin="@dimen/fab_margin"
                 android:contentDescription="@string/create_public_gist"
                 android:src="@drawable/ic_brower"
-                android:tint="@color/white"/>
+                app:tint="?colorOnPrimaryContainer"/>
 
         </LinearLayout>
     </LinearLayout>

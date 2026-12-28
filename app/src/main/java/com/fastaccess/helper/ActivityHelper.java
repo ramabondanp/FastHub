@@ -52,7 +52,7 @@ public class ActivityHelper {
         String packageNameToUse = CustomTabsHelper.getPackageNameToUse(context);
         if (packageNameToUse != null) {
             CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
-                    .setToolbarColor(ViewHelper.getPrimaryColor(context))
+                    .setToolbarColor(ViewHelper.getSurfaceColor(context))
                     .setShowTitle(true)
                     .build();
             customTabsIntent.intent.setPackage(packageNameToUse);

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="ThemeOverlay.Accent.Red" parent="">
+        <item name="accent_100">@color/material_red_100</item>
+        <item name="accent_200">@color/material_red_200</item>
+        <item name="accent_700">@color/material_red_700</item>
+        <item name="accent_900">@color/material_red_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Pink" parent="">
+        <item name="accent_100">@color/material_pink_100</item>
+        <item name="accent_200">@color/material_pink_200</item>
+        <item name="accent_700">@color/material_pink_700</item>
+        <item name="accent_900">@color/material_pink_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Purple" parent="">
+        <item name="accent_100">@color/material_purple_100</item>
+        <item name="accent_200">@color/material_purple_200</item>
+        <item name="accent_700">@color/material_purple_700</item>
+        <item name="accent_900">@color/material_purple_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.DeepPurple" parent="">
+        <item name="accent_100">@color/material_deep_purple_100</item>
+        <item name="accent_200">@color/material_deep_purple_200</item>
+        <item name="accent_700">@color/material_deep_purple_700</item>
+        <item name="accent_900">@color/material_deep_purple_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Indigo" parent="">
+        <item name="accent_100">@color/material_indigo_100</item>
+        <item name="accent_200">@color/material_indigo_200</item>
+        <item name="accent_700">@color/material_indigo_700</item>
+        <item name="accent_900">@color/material_indigo_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Blue" parent="">
+        <item name="accent_100">@color/material_blue_100</item>
+        <item name="accent_200">@color/material_blue_200</item>
+        <item name="accent_700">@color/material_blue_700</item>
+        <item name="accent_900">@color/material_blue_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.LightBlue" parent="">
+        <item name="accent_100">@color/material_light_blue_100</item>
+        <item name="accent_200">@color/material_light_blue_200</item>
+        <item name="accent_700">@color/material_light_blue_700</item>
+        <item name="accent_900">@color/material_light_blue_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Cyan" parent="">
+        <item name="accent_100">@color/material_cyan_100</item>
+        <item name="accent_200">@color/material_cyan_200</item>
+        <item name="accent_700">@color/material_cyan_700</item>
+        <item name="accent_900">@color/material_cyan_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Teal" parent="">
+        <item name="accent_100">@color/material_teal_100</item>
+        <item name="accent_200">@color/material_teal_200</item>
+        <item name="accent_700">@color/material_teal_700</item>
+        <item name="accent_900">@color/material_teal_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Green" parent="">
+        <item name="accent_100">@color/material_green_100</item>
+        <item name="accent_200">@color/material_green_200</item>
+        <item name="accent_700">@color/material_green_700</item>
+        <item name="accent_900">@color/material_green_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.LightGreen" parent="">
+        <item name="accent_100">@color/material_light_green_100</item>
+        <item name="accent_200">@color/material_light_green_200</item>
+        <item name="accent_700">@color/material_light_green_700</item>
+        <item name="accent_900">@color/material_light_green_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Lime" parent="">
+        <item name="accent_100">@color/material_lime_100</item>
+        <item name="accent_200">@color/material_lime_200</item>
+        <item name="accent_700">@color/material_lime_900</item>
+        <item name="accent_900">@color/material_lime_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Yellow" parent="">
+        <item name="accent_100">@color/material_yellow_100</item>
+        <item name="accent_200">@color/material_yellow_200</item>
+        <item name="accent_700">@color/material_yellow_900</item>
+        <item name="accent_900">@color/material_yellow_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Amber" parent="">
+        <item name="accent_100">@color/material_amber_100</item>
+        <item name="accent_200">@color/material_amber_200</item>
+        <item name="accent_700">@color/material_amber_900</item>
+        <item name="accent_900">@color/material_amber_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.Orange" parent="">
+        <item name="accent_100">@color/material_orange_100</item>
+        <item name="accent_200">@color/material_orange_200</item>
+        <item name="accent_700">@color/material_orange_700</item>
+        <item name="accent_900">@color/material_orange_900</item>
+    </style>
+
+    <style name="ThemeOverlay.Accent.DeepOrange" parent="">
+        <item name="accent_100">@color/material_deep_orange_100</item>
+        <item name="accent_200">@color/material_deep_orange_200</item>
+        <item name="accent_700">@color/material_deep_orange_700</item>
+        <item name="accent_900">@color/material_deep_orange_900</item>
+    </style>
+
+</resources>

@@ -374,6 +374,8 @@
     <string name="theme_title">Theme</string>
     <string name="theme_summary">Choose your default theme</string>
     <string name="theme_color_summary">Choose theme accent color</string>
+    <string name="wallpaper_colors_title">Wallpaper colors</string>
+    <string name="wallpaper_colors_summary">Use the colors of your wallpaper instead of the accent color</string>
     <string name="theme_color_title">Theme Accent Color</string>
     <string name="website">Website</string>
     <string name="support_development">Support Development</string>

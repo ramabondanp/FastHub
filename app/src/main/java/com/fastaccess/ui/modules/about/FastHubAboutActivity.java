@@ -2,6 +2,7 @@ package com.fastaccess.ui.modules.about;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,6 +22,7 @@ import com.fastaccess.R;
 import com.fastaccess.helper.ActivityHelper;
 import com.fastaccess.helper.AppHelper;
 import com.fastaccess.helper.BundleConstant;
+import com.fastaccess.helper.ViewHelper;
 import com.fastaccess.provider.tasks.version.CheckVersionService;
 import com.fastaccess.provider.theme.ThemeEngine;
 import com.fastaccess.ui.modules.changelog.ChangelogBottomSheetDialog;
@@ -39,9 +41,16 @@ public class FastHubAboutActivity extends MaterialAboutActivity {
 
     private View malRecyclerview;
 
+    @Override protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppHelper.wrapAppLanguage(newBase));
+    }
+
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         ThemeEngine.INSTANCE.applyForAbout(this);
         super.onCreate(savedInstanceState);
+        if (getSupportActionBar() != null) { // the library uses the primary colour
+            getSupportActionBar().setBackgroundDrawable(new ColorDrawable(ViewHelper.getSurfaceColor(this)));
+        }
         malRecyclerview = findViewById(R.id.mal_recyclerview);
     }
 

@@ -7,7 +7,7 @@ import android.graphics.Color
 import android.os.Bundle
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import androidx.appcompat.widget.Toolbar
-import android.view.ContextThemeWrapper
+import com.fastaccess.provider.theme.ThemeEngine
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -62,8 +62,8 @@ class ThemeFragment : BaseFragment<ThemeFragmentMvp.View, ThemeFragmentPresenter
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         super.onCreateView(inflater, container, savedInstanceState)
         theme = arguments!!.getInt(BundleConstant.ITEM)
-        val contextThemeWrapper = ContextThemeWrapper(activity, theme)
-        primaryDarkColor = ViewHelper.getPrimaryDarkColor(contextThemeWrapper)
+        val contextThemeWrapper = ThemeEngine.createPreviewContext(activity!!, theme)
+        primaryDarkColor = ViewHelper.getSurfaceContainerColor(contextThemeWrapper)
         val localInflater = inflater.cloneInContext(contextThemeWrapper)
         val view = localInflater.inflate(R.layout.theme_layout, container, false)!!
         unbinder = ButterKnife.bind(this, view)

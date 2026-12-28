@@ -244,6 +244,8 @@
     <string name="theme_title">Pilih Tema</string>
     <string name="theme_summary">Pilih tema default Anda</string>
     <string name="theme_color_summary">Pilih tema aksen warna</string>
+    <string name="wallpaper_colors_title">Warna wallpaper</string>
+    <string name="wallpaper_colors_summary">Pakai warna wallpaper, bukan warna aksen</string>
     <string name="theme_color_title">Tema Aksen Warna</string>
     <string name="website">Situs web</string>
     <string name="support_development">Dukung pengembangan</string>

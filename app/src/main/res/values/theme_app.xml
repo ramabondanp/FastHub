@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <color name="light_patch_addition_color">#CCFFCC</color>
+    <color name="light_patch_deletion_color">#FFDDDD</color>
+    <color name="light_patch_ref_color">#EEEEEE</color>
+    <color name="dark_patch_addition_color">@color/material_green_900</color>
+    <color name="dark_patch_deletion_color">@color/material_red_900</color>
+    <color name="dark_patch_ref_color">@color/material_blue_grey_500</color>
+
+    <!-- The colours come from the wallpaper or the chosen accent colour, see ThemeEngine. The accent_ colours are for versions
+         of Android which can not generate them. -->
+    <style name="ThemeLight" parent="Theme.Material3.Light.NoActionBar">
+        <item name="accent_100">@color/material_blue_100</item>
+        <item name="accent_200">@color/material_blue_200</item>
+        <item name="accent_700">@color/material_blue_700</item>
+        <item name="accent_900">@color/material_blue_900</item>
+        <item name="colorPrimary">?accent_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">?accent_100</item>
+        <item name="colorOnPrimaryContainer">?accent_900</item>
+        <item name="colorSecondary">?accent_700</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">?accent_100</item>
+        <item name="colorOnSecondaryContainer">?accent_900</item>
+        <item name="card_background">?colorSurfaceContainerLow</item>
+        <item name="icon_color">?colorOnSurface</item>
+        <item name="dividerColor">?colorOutlineVariant</item>
+        <item name="comment_box_style">@style/CommentBox</item>
+        <item name="timeLineBackground">@style/TimeLineBackground</item>
+        <item name="colorAccent">?colorPrimary</item>
+        <item name="colorPrimaryDark">?colorSurface</item>
+        <item name="appBarLayoutStyle">@style/AppBarStyle</item>
+        <item name="actionModeBackground">?colorSurfaceContainer</item>
+        <item name="windowActionModeOverlay">true</item>
+        <item name="viewInflaterClass">androidx.appcompat.app.AppCompatViewInflater</item>
+        <item name="buttonStyle">@style/Widget.Material3.Button.TextButton</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
+        <item name="android:windowAllowEnterTransitionOverlap">true</item>
+        <item name="android:windowAllowReturnTransitionOverlap">true</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:dialogTheme">@style/DialogTheme</item>
+        <item name="android:alertDialogTheme">@style/DialogTheme</item>
+        <item name="android:toolbarStyle">@style/ToolbarStyle</item>
+        <item name="patch_addition">@color/light_patch_addition_color</item>
+        <item name="patch_deletion">@color/light_patch_deletion_color</item>
+        <item name="patch_ref">@color/light_patch_ref_color</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+    </style>
+
+    <style name="ThemeDark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="accent_100">@color/material_blue_100</item>
+        <item name="accent_200">@color/material_blue_200</item>
+        <item name="accent_700">@color/material_blue_700</item>
+        <item name="accent_900">@color/material_blue_900</item>
+        <item name="colorPrimary">?accent_200</item>
+        <item name="colorOnPrimary">?accent_900</item>
+        <item name="colorPrimaryContainer">?accent_700</item>
+        <item name="colorOnPrimaryContainer">?accent_100</item>
+        <item name="colorSecondary">?accent_200</item>
+        <item name="colorOnSecondary">?accent_900</item>
+        <item name="colorSecondaryContainer">?accent_700</item>
+        <item name="colorOnSecondaryContainer">?accent_100</item>
+        <item name="card_background">?colorSurfaceContainerLow</item>
+        <item name="icon_color">?colorOnSurface</item>
+        <item name="dividerColor">?colorOutlineVariant</item>
+        <item name="comment_box_style">@style/CommentBox</item>
+        <item name="timeLineBackground">@style/TimeLineBackground</item>
+        <item name="colorAccent">?colorPrimary</item>
+        <item name="colorPrimaryDark">?colorSurface</item>
+        <item name="appBarLayoutStyle">@style/AppBarStyle</item>
+        <item name="actionModeBackground">?colorSurfaceContainer</item>
+        <item name="windowActionModeOverlay">true</item>
+        <item name="viewInflaterClass">androidx.appcompat.app.AppCompatViewInflater</item>
+        <item name="buttonStyle">@style/Widget.Material3.Button.TextButton</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
+        <item name="android:windowAllowEnterTransitionOverlap">true</item>
+        <item name="android:windowAllowReturnTransitionOverlap">true</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:dialogTheme">@style/DialogTheme</item>
+        <item name="android:alertDialogTheme">@style/DialogTheme</item>
+        <item name="android:toolbarStyle">@style/ToolbarStyle</item>
+        <item name="patch_addition">@color/dark_patch_addition_color</item>
+        <item name="patch_deletion">@color/dark_patch_deletion_color</item>
+        <item name="patch_ref">@color/dark_patch_ref_color</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+    </style>
+
+    <!-- Dark themes with their own backgrounds, which stay the same whatever the accent colour is. -->
+    <style name="ThemeOverlay.Surface.Amlod" parent="">
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorSurfaceContainerLowest">#000000</item>
+        <item name="colorSurfaceContainerLow">#080A0E</item>
+        <item name="colorSurfaceContainer">#0E1116</item>
+        <item name="colorSurfaceContainerHigh">#171A20</item>
+        <item name="colorSurfaceContainerHighest">#20242B</item>
+        <item name="colorSurfaceVariant">#20242B</item>
+        <item name="colorOutlineVariant">#2C3138</item>
+        <item name="colorOutline">#8A919C</item>
+    </style>
+
+    <style name="ThemeAmlod" parent="ThemeDark">
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorSurfaceContainerLow">#080A0E</item>
+        <item name="colorSurfaceContainer">#0E1116</item>
+        <item name="colorSurfaceContainerHigh">#171A20</item>
+    </style>
+
+    <style name="ThemeOverlay.Surface.Bluish" parent="">
+        <item name="android:colorBackground">#111C2C</item>
+        <item name="colorSurface">#111C2C</item>
+        <item name="colorSurfaceContainerLowest">#0C1521</item>
+        <item name="colorSurfaceContainerLow">#182A44</item>
+        <item name="colorSurfaceContainer">#1B304E</item>
+        <item name="colorSurfaceContainerHigh">#213755</item>
+        <item name="colorSurfaceContainerHighest">#2A456B</item>
+        <item name="colorSurfaceVariant">#2A456B</item>
+        <item name="colorOutlineVariant">#3B5272</item>
+        <item name="colorOutline">#8FA3BF</item>
+    </style>
+
+    <style name="ThemeBluish" parent="ThemeDark">
+        <item name="android:colorBackground">#111C2C</item>
+        <item name="colorSurface">#111C2C</item>
+        <item name="colorSurfaceContainerLow">#182A44</item>
+        <item name="colorSurfaceContainer">#1B304E</item>
+        <item name="colorSurfaceContainerHigh">#213755</item>
+    </style>
+
+    <style name="ThemeOverlay.Surface.Midnight" parent="">
+        <item name="android:colorBackground">#1F2933</item>
+        <item name="colorSurface">#1F2933</item>
+        <item name="colorSurfaceContainerLowest">#10161C</item>
+        <item name="colorSurfaceContainerLow">#171F27</item>
+        <item name="colorSurfaceContainer">#1A232C</item>
+        <item name="colorSurfaceContainerHigh">#2A3642</item>
+        <item name="colorSurfaceContainerHighest">#35424F</item>
+        <item name="colorSurfaceVariant">#35424F</item>
+        <item name="colorOutlineVariant">#3C4956</item>
+        <item name="colorOutline">#92A0AD</item>
+    </style>
+
+    <style name="ThemeMidnight" parent="ThemeDark">
+        <item name="android:colorBackground">#1F2933</item>
+        <item name="colorSurface">#1F2933</item>
+        <item name="colorSurfaceContainerLow">#171F27</item>
+        <item name="colorSurfaceContainer">#1A232C</item>
+        <item name="colorSurfaceContainerHigh">#2A3642</item>
+    </style>
+
+    <style name="ToolbarStyle" parent="">
+        <item name="android:textColorPrimary">?colorOnSurface</item>
+        <item name="colorControlNormal">?colorOnSurface</item>
+    </style>
+
+    <style name="AppBarStyle" parent="Widget.Material3.AppBarLayout">
+        <item name="android:background">?colorSurface</item>
+        <item name="liftOnScroll">false</item>
+    </style>
+
+    <style name="TimeLineBackground" parent="">
+        <item name="android:background">@drawable/ic_timeline_arrow_left</item>
+        <item name="android:backgroundTint">?card_background</item>
+    </style>
+
+    <style name="CommentBox" parent="">
+        <item name="android:background">@drawable/ic_edittext</item>
+        <item name="android:backgroundTint">?colorSurfaceContainerHigh</item>
+    </style>
+
+    <style name="DialogTheme" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="AppTheme.AboutActivity.Light" parent="ThemeLight">
+        <item name="mal_lightActionBar">true</item>
+        <item name="mal_popupOverlay">@style/Theme.Mal.Light.PopupOverlay</item>
+        <item name="mal_color_primary">?colorOnSurface</item>
+        <item name="mal_color_secondary">?colorOnSurfaceVariant</item>
+        <item name="mal_card_background">?card_background</item>
+    </style>
+
+    <style name="AppTheme.AboutActivity.Dark" parent="ThemeDark">
+        <item name="mal_lightActionBar">false</item>
+        <item name="mal_popupOverlay">@style/Theme.Mal.Dark.PopupOverlay</item>
+        <item name="mal_color_primary">?colorOnSurface</item>
+        <item name="mal_color_secondary">?colorOnSurfaceVariant</item>
+        <item name="mal_card_background">?card_background</item>
+    </style>
+
+    <style name="AppTheme.AboutActivity.Amlod" parent="ThemeAmlod">
+        <item name="mal_lightActionBar">false</item>
+        <item name="mal_popupOverlay">@style/Theme.Mal.Dark.PopupOverlay</item>
+        <item name="mal_color_primary">?colorOnSurface</item>
+        <item name="mal_color_secondary">?colorOnSurfaceVariant</item>
+        <item name="mal_card_background">?card_background</item>
+    </style>
+
+    <style name="AppTheme.AboutActivity.Bluish" parent="ThemeBluish">
+        <item name="mal_lightActionBar">false</item>
+        <item name="mal_popupOverlay">@style/Theme.Mal.Dark.PopupOverlay</item>
+        <item name="mal_color_primary">?colorOnSurface</item>
+        <item name="mal_color_secondary">?colorOnSurfaceVariant</item>
+        <item name="mal_card_background">?card_background</item>
+    </style>
+
+    <style name="AppTheme.AboutActivity.Midnight" parent="ThemeMidnight">
+        <item name="mal_lightActionBar">false</item>
+        <item name="mal_popupOverlay">@style/Theme.Mal.Dark.PopupOverlay</item>
+        <item name="mal_color_primary">?colorOnSurface</item>
+        <item name="mal_color_secondary">?colorOnSurfaceVariant</item>
+        <item name="mal_card_background">?card_background</item>
+    </style>
+
+</resources>

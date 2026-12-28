@@ -23,7 +23,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?actionBarSize"
-                android:background="?colorPrimary"
+                android:background="?colorSurface"
                 app:layout_scrollFlags="scroll|enterAlways">
 
                 <LinearLayout
@@ -76,7 +76,7 @@
                 android:id="@+id/tabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?colorPrimary"
+                android:background="?colorSurface"
                 android:clipToPadding="false"
                 android:paddingStart="@dimen/keyline_1"
                 app:tabGravity="fill"

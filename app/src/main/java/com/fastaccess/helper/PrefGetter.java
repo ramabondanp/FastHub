@@ -75,6 +75,7 @@ public class PrefGetter {
     @Retention(RetentionPolicy.SOURCE) @interface ThemeColor {}
 
 
+    public static final String WALLPAPER_COLORS = "wallpaper_colors";
     private static final String WHATS_NEW_VERSION = "whats_new";
     private static final String ADS = "enable_ads";
     private static final String TOKEN = "token";
@@ -296,6 +297,10 @@ public class PrefGetter {
         return getThemeType(App.getInstance().getResources());
     }
 
+    @ThemeColor private static int getThemeColor() {
+        return getThemeColor(App.getInstance().getResources());
+    }
+
     @ThemeColor public static int getThemeColor(@NonNull Context context) {
         return getThemeColor(context.getResources());
     }
@@ -316,6 +321,14 @@ public class PrefGetter {
             }
         }
         return LIGHT;
+    }
+
+    /**
+     * On unless an accent colour has been chosen. Blue was the default before there were wallpaper colours.
+     */
+    public static boolean isWallpaperColorsEnabled() {
+        if (PrefHelper.isExist(WALLPAPER_COLORS)) return PrefHelper.getBoolean(WALLPAPER_COLORS);
+        return getThemeColor() == BLUE;
     }
 
     @ThemeColor private static int getThemeColor(@NonNull Resources resources) {

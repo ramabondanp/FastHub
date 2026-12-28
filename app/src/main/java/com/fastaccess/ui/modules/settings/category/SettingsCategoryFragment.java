@@ -1,5 +1,7 @@
 package com.fastaccess.ui.modules.settings.category;
 
+import com.google.android.material.color.DynamicColors;
+import androidx.preference.SwitchPreference;
 import android.content.Context;
 import android.content.Intent;
 import android.media.RingtoneManager;
@@ -135,9 +137,13 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
         } else if (preference.getKey().equalsIgnoreCase("rect_avatar")) {
             callback.onThemeChanged();
             return true;
+        } else if (preference.getKey().equalsIgnoreCase(PrefGetter.WALLPAPER_COLORS)) {
+            callback.onThemeChanged();
+            return true;
         } else if (preference.getKey().equalsIgnoreCase("appColor")) {
-            if (newValue.toString().equalsIgnoreCase(appColor))
+            if (newValue.toString().equalsIgnoreCase(appColor) && !PrefGetter.isWallpaperColorsEnabled())
                 return true;
+            PrefHelper.set(PrefGetter.WALLPAPER_COLORS, false);
             Toasty.warning(App.getInstance(), getString(R.string.change_theme_warning), Toast.LENGTH_LONG).show();
             callback.onThemeChanged();
             return true;
@@ -231,6 +237,10 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
         findPreference("recylerViewAnimation").setOnPreferenceChangeListener(this);
         findPreference("rect_avatar").setOnPreferenceChangeListener(this);
         findPreference("appColor").setOnPreferenceChangeListener(this);
+        SwitchPreference wallpaperColors = (SwitchPreference) findPreference(PrefGetter.WALLPAPER_COLORS);
+        wallpaperColors.setVisible(DynamicColors.isDynamicColorAvailable());
+        wallpaperColors.setChecked(PrefGetter.isWallpaperColorsEnabled());
+        wallpaperColors.setOnPreferenceChangeListener(this);
     }
 
     private void addBehaviour() {

@@ -31,7 +31,7 @@
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="?actionBarSize"
-                    android:background="?colorPrimary">
+                    android:background="?colorSurface">
 
                     <com.fastaccess.ui.widgets.ForegroundImageView
                         android:id="@+id/pinUnpin"
@@ -93,7 +93,7 @@
                     android:id="@+id/tabs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?colorPrimary"
+                    android:background="?colorSurface"
                     app:tabSelectedTextColor="?colorAccent"
                     app:tabTextColor="?android:textColorTertiary" />
             </com.google.android.material.appbar.AppBarLayout>
@@ -111,7 +111,7 @@
                 android:layout_gravity="end|bottom"
                 android:layout_margin="@dimen/fab_margin"
                 android:src="@drawable/ic_comment"
-                android:tint="@color/white"
+                app:tint="?colorOnPrimaryContainer"
                 app:fabSize="auto" />
 
         </androidx.coordinatorlayout.widget.CoordinatorLayout>

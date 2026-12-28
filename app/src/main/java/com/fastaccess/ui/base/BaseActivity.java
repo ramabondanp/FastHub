@@ -304,7 +304,7 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
     }
 
     protected void setTaskName(@Nullable String name) {
-        setTaskDescription(new ActivityManager.TaskDescription(name, null, ViewHelper.getPrimaryDarkColor(this)));
+        setTaskDescription(new ActivityManager.TaskDescription(name, null, ViewHelper.getSurfaceColor(this)));
     }
 
     protected void selectHome(boolean hideRepo) {
@@ -398,7 +398,7 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
 
     protected void changeStatusBarColor(boolean isTransparent) {
         if (!isTransparent) {
-            getWindow().setStatusBarColor(ViewHelper.getPrimaryDarkColor(this));
+            getWindow().setStatusBarColor(ViewHelper.getSurfaceColor(this));
         }
     }
 
