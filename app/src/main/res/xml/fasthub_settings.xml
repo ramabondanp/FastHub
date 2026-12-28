@@ -6,10 +6,10 @@
     <PreferenceCategory android:title="@string/notification_settings">
 
         <ListPreference
-            android:defaultValue="@string/thirty_minutes"
+            android:defaultValue="30"
             android:dialogTitle="@string/every"
             android:entries="@array/notification_duration"
-            android:entryValues="@array/notification_duration"
+            android:entryValues="@array/notification_duration_values"
             android:icon="@drawable/ic_time"
             android:key="notificationTime"
             android:summary="@string/background_job_summary"

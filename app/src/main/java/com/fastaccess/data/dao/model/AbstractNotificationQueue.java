@@ -32,7 +32,7 @@ import lombok.NoArgsConstructor;
     }
 
     public static Observable<Boolean> put(@Nullable List<Notification> models) {
-        if (models == null || models.isEmpty()) {
+        if (models == null) {
             return Observable.empty();
         }
         return RxHelper.getObservable(Observable.fromPublisher(s -> {

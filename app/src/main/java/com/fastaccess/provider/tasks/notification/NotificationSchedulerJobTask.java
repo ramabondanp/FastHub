@@ -4,11 +4,17 @@ package com.fastaccess.provider.tasks.notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.job.JobInfo;
+import android.app.job.JobParameters;
+import android.app.job.JobScheduler;
+import android.app.job.JobService;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.BitmapFactory;
 import android.media.AudioManager;
 import android.os.Build;
+import android.service.notification.StatusBarNotification;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
@@ -27,17 +33,11 @@ import com.fastaccess.helper.PrefGetter;
 import com.fastaccess.provider.markdown.MarkDownProvider;
 import com.fastaccess.provider.rest.RestProvider;
 import com.fastaccess.ui.modules.notification.NotificationActivity;
-import com.firebase.jobdispatcher.Constraint;
-import com.firebase.jobdispatcher.FirebaseJobDispatcher;
-import com.firebase.jobdispatcher.GooglePlayDriver;
-import com.firebase.jobdispatcher.Job;
-import com.firebase.jobdispatcher.JobParameters;
-import com.firebase.jobdispatcher.JobService;
-import com.firebase.jobdispatcher.Lifetime;
-import com.firebase.jobdispatcher.RetryStrategy;
-import com.firebase.jobdispatcher.Trigger;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
 import io.reactivex.schedulers.Schedulers;
@@ -47,19 +47,22 @@ import io.reactivex.schedulers.Schedulers;
  */
 
 public class NotificationSchedulerJobTask extends JobService {
-    private final static String JOB_ID = "fasthub_notification";
-    private final static String SINGLE_JOB_ID = "single_fasthub_notification";
+    private final static int JOB_ID = 1;
 
     private final static int THIRTY_MINUTES = 30 * 60;
     private static final String NOTIFICATION_GROUP_ID = "FastHub";
+    private static final int SUMMARY_ID = 0;
+    private static final int PENDING_INTENT_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT
+            | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+
+    @Override protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppHelper.wrapAppLanguage(newBase));
+    }
 
     @Override public boolean onStartJob(JobParameters job) {
-        if (!SINGLE_JOB_ID.equalsIgnoreCase(job.getTag())) {
-            if (PrefGetter.getNotificationTaskDuration() == -1) {
-                scheduleJob(this, -1, false);
-                finishJob(job);
-                return true;
-            }
+        if (PrefGetter.getNotificationTaskDuration() == -1) {
+            scheduleJob(this, -1, false);
+            return false;
         }
         Login login = null;
         try {
@@ -70,15 +73,15 @@ public class NotificationSchedulerJobTask extends JobService {
                     .getNotifications(ParseDateFormat.getLastWeekDate())
                     .subscribeOn(Schedulers.io())
                     .subscribe(item -> {
-                        AppHelper.cancelAllNotifications(getApplicationContext());
                         if (item != null) {
                             onSave(item.getItems(), job);
                         } else {
                             finishJob(job);
                         }
                     }, throwable -> jobFinished(job, true));
+            return true;
         }
-        return true;
+        return false;
     }
 
     @Override public boolean onStopJob(JobParameters jobParameters) {
@@ -90,42 +93,24 @@ public class NotificationSchedulerJobTask extends JobService {
         scheduleJob(context, duration, false);
     }
 
+    /**
+     * Android does not repeat a job more often than every 15 minutes, a shorter duration is raised to that.
+     */
     public static void scheduleJob(@NonNull Context context, int duration, boolean cancel) {
-        if (AppHelper.isGoogleAvailable(context)) {
-            FirebaseJobDispatcher dispatcher = new FirebaseJobDispatcher(new GooglePlayDriver(context));
-            dispatcher.cancel(SINGLE_JOB_ID);
-            if (cancel) dispatcher.cancel(JOB_ID);
-            if (duration == -1) {
-                dispatcher.cancel(JOB_ID);
-                return;
-            }
-            duration = duration <= 0 ? THIRTY_MINUTES : duration;
-            Job.Builder builder = dispatcher
-                    .newJobBuilder()
-                    .setTag(JOB_ID)
-                    .setRetryStrategy(RetryStrategy.DEFAULT_LINEAR)
-                    .setLifetime(Lifetime.FOREVER)
-                    .setRecurring(true)
-                    .setConstraints(Constraint.ON_ANY_NETWORK)
-                    .setTrigger(Trigger.executionWindow(duration / 2, duration))
-                    .setService(NotificationSchedulerJobTask.class);
-            dispatcher.mustSchedule(builder.build());
+        JobScheduler scheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (scheduler == null) return;
+        if (cancel || duration == -1) scheduler.cancel(JOB_ID);
+        if (duration == -1) return;
+        JobInfo job = new JobInfo.Builder(JOB_ID, new ComponentName(context, NotificationSchedulerJobTask.class))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setPeriodic(TimeUnit.SECONDS.toMillis(duration <= 0 ? THIRTY_MINUTES : duration))
+                .setPersisted(true)
+                .build();
+        for (JobInfo pending : scheduler.getAllPendingJobs()) {
+            // Scheduling it again would stop the job when it is the one that started the app.
+            if (pending.getId() == JOB_ID && pending.getIntervalMillis() == job.getIntervalMillis()) return;
         }
-    }
-
-    public static void scheduleOneTimeJob(@NonNull Context context) {
-        if (AppHelper.isGoogleAvailable(context)) {
-            FirebaseJobDispatcher dispatcher = new FirebaseJobDispatcher(new GooglePlayDriver(context));
-            Job.Builder builder = dispatcher
-                    .newJobBuilder()
-                    .setTag(SINGLE_JOB_ID)
-                    .setReplaceCurrent(true)
-                    .setRecurring(false)
-                    .setTrigger(Trigger.executionWindow(30, 60))
-                    .setConstraints(Constraint.ON_ANY_NETWORK)
-                    .setService(NotificationSchedulerJobTask.class);
-            dispatcher.mustSchedule(builder.build());
-        }
+        scheduler.schedule(job);
     }
 
     private void onSave(@Nullable List<Notification> notificationThreadModels, JobParameters job) {
@@ -136,127 +121,129 @@ public class NotificationSchedulerJobTask extends JobService {
     }
 
     private void onNotifyUser(@NonNull List<Notification> notificationThreadModels, JobParameters job) {
-        long count = Stream.of(notificationThreadModels)
-                .filter(Notification::isUnread)
-                .count();
-        if (count == 0) {
-            AppHelper.cancelAllNotifications(getApplicationContext());
-            finishJob(job);
+        List<Notification> unread = Stream.of(notificationThreadModels).filter(Notification::isUnread).toList();
+        cancelReadNotifications(unread);
+        List<Notification> latest = Stream.of(unread)
+                .filter(notification -> notification.getSubject() != null && !NotificationQueue.exists(notification.getId()))
+                .limit(10)
+                .toList();
+        if (latest.isEmpty()) {
+            rememberShown(unread, job);
             return;
         }
-        Context context = getApplicationContext();
         int accentColor = ContextCompat.getColor(this, R.color.material_blue_700);
-        Notification first = notificationThreadModels.get(0);
-        Observable.fromIterable(notificationThreadModels)
-                .subscribeOn(Schedulers.io())
-                .filter(notification -> notification.isUnread() && first.getId() != notification.getId()
-                        && !NotificationQueue.exists(notification.getId()))
-                .take(10)
-                .flatMap(notification -> {
-                    if (notification.getSubject() != null && notification.getSubject().getLatestCommentUrl() != null) {
-                        return RestProvider.getNotificationService(PrefGetter.isEnterprise())
-                                .getComment(notification.getSubject().getLatestCommentUrl())
-                                .subscribeOn(Schedulers.io());
-                    } else {
-                        return Observable.empty();
-                    }
-                }, (thread, comment) -> {
-                    CustomNotificationModel customNotificationModel = new CustomNotificationModel();
-                    String url;
-                    if (comment != null && comment.getUser() != null) {
-                        url = comment.getUser().getAvatarUrl();
-                        if (!InputHelper.isEmpty(thread.getSubject().getLatestCommentUrl())) {
-                            customNotificationModel.comment = comment;
-                            customNotificationModel.url = url;
-                        }
-                    }
-                    customNotificationModel.notification = thread;
-                    return customNotificationModel;
-                })
+        Observable.fromIterable(latest)
+                .concatMapEager(this::getThreadWithComment)
                 .subscribeOn(Schedulers.io())
                 .subscribe(custom -> {
                     if (custom.comment != null) {
-                        getNotificationWithComment(context, accentColor, custom.notification, custom.comment, custom.url);
+                        withComments(custom.comment, this, custom.notification, accentColor);
                     } else {
-                        showNotificationWithoutComment(context, accentColor, custom.notification, custom.url);
+                        withoutComments(custom.notification, this, accentColor);
                     }
-
                 }, throwable -> finishJob(job), () -> {
-                    if (!NotificationQueue.exists(first.getId())) {
-                        android.app.Notification grouped = getSummaryGroupNotification(first, accentColor, notificationThreadModels.size() > 1);
-                        showNotification(first.getId(), grouped);
-                    }
-                    NotificationQueue.put(notificationThreadModels)
-                            .subscribe(aBoolean -> {/*do nothing*/}, Throwable::printStackTrace, () -> finishJob(job));
+                    showNotification(SUMMARY_ID, getSummaryGroupNotification(latest.get(0), accentColor));
+                    rememberShown(unread, job);
                 });
+    }
+
+    /**
+     * Forgets the threads that have been read, so that they are shown again when something new happens in them.
+     */
+    private void rememberShown(@NonNull List<Notification> unread, JobParameters job) {
+        NotificationQueue.put(unread).subscribe(aBoolean -> {/*do nothing*/}, throwable -> finishJob(job), () -> finishJob(job));
+    }
+
+    /**
+     * Some subjects, such as workflow runs, have no link of their own.
+     */
+    @NonNull private static String getUrl(@NonNull Notification thread) {
+        if (!InputHelper.isEmpty(thread.getSubject().getUrl())) return thread.getSubject().getUrl();
+        return thread.getRepository() != null ? InputHelper.toString(thread.getRepository().getUrl()) : "";
+    }
+
+    /**
+     * The comment is only extra information, so a thread without one, or whose comment does not load, is shown as well.
+     */
+    private Observable<CustomNotificationModel> getThreadWithComment(@NonNull Notification thread) {
+        CustomNotificationModel withoutComment = new CustomNotificationModel(thread, null);
+        if (InputHelper.isEmpty(thread.getSubject().getLatestCommentUrl())) return Observable.just(withoutComment);
+        return RestProvider.getNotificationService(PrefGetter.isEnterprise())
+                .getComment(thread.getSubject().getLatestCommentUrl())
+                .subscribeOn(Schedulers.io())
+                .map(comment -> comment.getUser() != null && !InputHelper.isEmpty(comment.getBody())
+                                ? new CustomNotificationModel(thread, comment) : withoutComment)
+                .onErrorReturnItem(withoutComment);
+    }
+
+    /**
+     * Removes what has been read elsewhere, and leaves the rest until the user deals with it.
+     */
+    private void cancelReadNotifications(@NonNull List<Notification> unread) {
+        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        if (unread.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            manager.cancelAll();
+            return;
+        }
+        Set<Integer> ids = new HashSet<>();
+        ids.add(SUMMARY_ID);
+        for (Notification notification : unread) ids.add(InputHelper.getSafeIntId(notification.getId()));
+        for (StatusBarNotification shown : manager.getActiveNotifications()) {
+            if (NOTIFICATION_GROUP_ID.equals(shown.getNotification().getGroup()) && !ids.contains(shown.getId())) {
+                manager.cancel(shown.getId());
+            }
+        }
     }
 
     private void finishJob(JobParameters job) {
         jobFinished(job, false);
     }
 
-    private void showNotificationWithoutComment(Context context, int accentColor, Notification thread, String iconUrl) {
-        withoutComments(thread, context, accentColor);
-    }
-
     private void withoutComments(Notification thread, Context context, int accentColor) {
-        android.app.Notification toAdd = getNotification(thread.getSubject().getTitle(), thread.getRepository().getFullName(),
-                thread.getRepository() != null ? thread.getRepository().getFullName() : "general")
+        android.app.Notification toAdd = getNotification(thread.getSubject().getTitle(), getChannelName(thread),
+                getChannelName(thread))
                 .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
-                .setContentIntent(getPendingIntent(thread.getId(), thread.getSubject().getUrl()))
-                .addAction(R.drawable.ic_github, context.getString(R.string.open), getPendingIntent(thread.getId(), thread
-                        .getSubject().getUrl()))
-                .addAction(R.drawable.ic_eye_off, context.getString(R.string.mark_as_read), getReadOnlyPendingIntent(thread.getId(), thread
-                        .getSubject().getUrl()))
+                .setContentIntent(getPendingIntent(thread.getId(), getUrl(thread)))
+                .addAction(R.drawable.ic_github, context.getString(R.string.open), getPendingIntent(thread.getId(), getUrl(thread)))
+                .addAction(R.drawable.ic_eye_off, context.getString(R.string.mark_as_read), getReadOnlyPendingIntent(thread.getId(), getUrl(thread)))
                 .setWhen(thread.getUpdatedAt() != null ? thread.getUpdatedAt().getTime() : System.currentTimeMillis())
                 .setShowWhen(true)
                 .setColor(accentColor)
-                .setGroup(NOTIFICATION_GROUP_ID)
                 .build();
         showNotification(thread.getId(), toAdd);
-    }
-
-    private void getNotificationWithComment(Context context, int accentColor, Notification thread, Comment comment, String url) {
-        withComments(comment, context, thread, accentColor);
     }
 
     private void withComments(Comment comment, Context context, Notification thread, int accentColor) {
         android.app.Notification toAdd = getNotification(comment.getUser() != null ? comment.getUser().getLogin() : "",
                 MarkDownProvider.stripMdText(comment.getBody()),
-                thread.getRepository() != null ? thread.getRepository().getFullName() : "general")
+                getChannelName(thread))
                 .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
-                .setSmallIcon(R.drawable.ic_notification)
                 .setStyle(new NotificationCompat.BigTextStyle()
                         .setBigContentTitle(comment.getUser() != null ? comment.getUser().getLogin() : "")
                         .bigText(MarkDownProvider.stripMdText(comment.getBody())))
                 .setWhen(comment.getCreatedAt().getTime())
                 .setShowWhen(true)
                 .addAction(R.drawable.ic_github, context.getString(R.string.open), getPendingIntent(thread.getId(),
-                        thread.getSubject().getUrl()))
+                        getUrl(thread)))
                 .addAction(R.drawable.ic_eye_off, context.getString(R.string.mark_as_read), getReadOnlyPendingIntent(thread.getId(),
-                        thread.getSubject().getUrl()))
-                .setContentIntent(getPendingIntent(thread.getId(), thread.getSubject().getUrl()))
+                        getUrl(thread)))
+                .setContentIntent(getPendingIntent(thread.getId(), getUrl(thread)))
                 .setColor(accentColor)
-                .setGroup(NOTIFICATION_GROUP_ID)
                 .build();
         showNotification(thread.getId(), toAdd);
     }
 
-    private android.app.Notification getSummaryGroupNotification(@NonNull Notification thread, int accentColor, boolean toNotificationActivity) {
+    /**
+     * Android shows the other notifications instead of this one, so it must not be the only one about a thread.
+     */
+    private android.app.Notification getSummaryGroupNotification(@NonNull Notification latest, int accentColor) {
         PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 0,
-                new Intent(getApplicationContext(), NotificationActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
-        NotificationCompat.Builder builder = getNotification(thread.getSubject().getTitle(), thread.getRepository().getFullName(),
-                thread.getRepository() != null ? thread.getRepository().getFullName() : "general")
-                .setContentIntent(toNotificationActivity ? pendingIntent : getPendingIntent(thread.getId(), thread.getSubject().getUrl()))
-                .addAction(R.drawable.ic_github, getString(R.string.open), getPendingIntent(thread.getId(), thread
-                        .getSubject().getUrl()))
-                .addAction(R.drawable.ic_eye_off, getString(R.string.mark_as_read), getReadOnlyPendingIntent(thread.getId(), thread
-                        .getSubject().getUrl()))
-                .setWhen(thread.getUpdatedAt() != null ? thread.getUpdatedAt().getTime() : System.currentTimeMillis())
-                .setShowWhen(true)
-                .setSmallIcon(R.drawable.ic_notification)
+                new Intent(getApplicationContext(), NotificationActivity.class), PENDING_INTENT_FLAGS);
+        NotificationCompat.Builder builder = getNotification(getString(R.string.notifications), latest.getSubject().getTitle(),
+                getChannelName(latest))
+                .setContentIntent(pendingIntent)
                 .setColor(accentColor)
-                .setGroup(NOTIFICATION_GROUP_ID)
                 .setGroupSummary(true);
         if (PrefGetter.isNotificationSoundEnabled()) {
             builder.setDefaults(NotificationCompat.DEFAULT_ALL)
@@ -265,10 +252,17 @@ public class NotificationSchedulerJobTask extends JobService {
         return builder.build();
     }
 
+    @NonNull private static String getChannelName(@NonNull Notification thread) {
+        return thread.getRepository() != null ? thread.getRepository().getFullName() : "general";
+    }
+
     private NotificationCompat.Builder getNotification(@NonNull String title, @NonNull String message, @NonNull String channelName) {
         return new NotificationCompat.Builder(this, channelName)
                 .setContentTitle(title)
                 .setContentText(message)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setGroup(NOTIFICATION_GROUP_ID)
+                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
                 .setAutoCancel(true);
     }
 
@@ -288,18 +282,22 @@ public class NotificationSchedulerJobTask extends JobService {
     private PendingIntent getReadOnlyPendingIntent(long id, @NonNull String url) {
         Intent intent = ReadNotificationService.start(getApplicationContext(), id, url, true);
         return PendingIntent.getService(getApplicationContext(), InputHelper.getSafeIntId(id) / 2, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT);
+                PENDING_INTENT_FLAGS);
     }
 
     private PendingIntent getPendingIntent(long id, @NonNull String url) {
-        Intent intent = ReadNotificationService.start(getApplicationContext(), id, url);
-        return PendingIntent.getService(getApplicationContext(), InputHelper.getSafeIntId(id), intent,
-                PendingIntent.FLAG_UPDATE_CURRENT);
+        Intent intent = OpenNotificationActivity.createIntent(getApplicationContext(), id, url);
+        return PendingIntent.getActivity(getApplicationContext(), InputHelper.getSafeIntId(id), intent,
+                PENDING_INTENT_FLAGS);
     }
 
     private static class CustomNotificationModel {
-        public String url;
-        public Notification notification;
-        public Comment comment;
+        private final Notification notification;
+        @Nullable private final Comment comment;
+
+        private CustomNotificationModel(@NonNull Notification notification, @Nullable Comment comment) {
+            this.notification = notification;
+            this.comment = comment;
+        }
     }
 }

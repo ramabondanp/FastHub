@@ -5,7 +5,6 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,7 +18,6 @@ import com.fastaccess.helper.Bundler;
 import com.fastaccess.helper.InputHelper;
 import com.fastaccess.helper.PrefGetter;
 import com.fastaccess.provider.rest.RestProvider;
-import com.fastaccess.provider.scheme.SchemeParser;
 
 import io.reactivex.Observable;
 import io.reactivex.schedulers.Schedulers;
@@ -44,10 +42,6 @@ public class ReadNotificationService extends IntentService {
                 .put(BundleConstant.ID, id)
                 .end());
         context.startService(intent);
-    }
-
-    public static Intent start(@NonNull Context context, long id, @NonNull String url) {
-        return start(context, id, url, false);
     }
 
     public static Intent start(@NonNull Context context, long id, @NonNull String url, boolean onlyRead) {
@@ -81,6 +75,10 @@ public class ReadNotificationService extends IntentService {
 
     public ReadNotificationService() {
         super(ReadNotificationService.class.getSimpleName());
+    }
+
+    @Override protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppHelper.wrapAppLanguage(newBase));
     }
 
     @Override public void onCreate() {
@@ -117,13 +115,8 @@ public class ReadNotificationService extends IntentService {
     private void openNotification(long id, @Nullable String url, boolean readOnly) {
         if (id > 0 && url != null) {
             AppHelper.cancelNotification(this, InputHelper.getSafeIntId(id));
-            if (readOnly) {
+            if (readOnly || !PrefGetter.isMarkAsReadEnabled()) {
                 markSingleAsRead(id);
-            } else if (!PrefGetter.isMarkAsReadEnabled()) {
-                markSingleAsRead(id);
-            }
-            if (!readOnly) {
-                SchemeParser.launchUri(getApplicationContext(), Uri.parse(url), true, true);
             }
         }
     }

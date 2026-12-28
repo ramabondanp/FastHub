@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.fastaccess.R;
 import com.fastaccess.data.dao.RepoSubscriptionModel;
+import com.fastaccess.helper.AppHelper;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.Bundler;
 import com.fastaccess.provider.rest.RestProvider;
@@ -78,6 +79,10 @@ public class GithubActionService extends IntentService {
 
     public GithubActionService() {
         super(GithubActionService.class.getName());
+    }
+
+    @Override protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppHelper.wrapAppLanguage(newBase));
     }
 
     @Override protected void onHandleIntent(@Nullable Intent intent) {
