@@ -15,14 +15,14 @@
             android:summary="@string/background_job_summary"
             android:title="@string/background_job_title"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:icon="@drawable/ic_check"
             android:key="markNotificationAsRead"
             android:summary="@string/mark_notification_summary"
             android:title="@string/mark_notification_title"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="true"
             android:icon="@drawable/ic_ring"
             android:key="notificationSound"
@@ -33,7 +33,7 @@
 
     <PreferenceCategory android:title="@string/behavior">
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="enable_ads"
             android:title="@string/enable_ads"/>
@@ -59,26 +59,26 @@
             android:title="@string/theme_color_title"/>
 
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="true"
             android:key="sent_via"
             android:summary="@string/enable_signature_summary"
             android:title="@string/enable_signature"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="wrap_code"
             android:summary="@string/wrap_code_summary"
             android:title="@string/wrap_code_title"/>
 
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="rect_avatar"
             android:summary="@string/rect_avatar_summary"
             android:title="@string/rect_avatar_title"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="back_button"
             android:summary="@string/back_button_summary"
@@ -99,7 +99,7 @@
 
     <PreferenceCategory android:title="@string/animations">
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="recylerViewAnimation"
             android:summary="@string/recycler_view_animation_summary"

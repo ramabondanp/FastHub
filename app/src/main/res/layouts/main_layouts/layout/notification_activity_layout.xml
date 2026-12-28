@@ -34,7 +34,7 @@
                 android:background="?colorSurface"
                 app:tabMode="fixed"
                 app:tabSelectedTextColor="?colorAccent"
-                app:tabTextColor="?android:textColorTertiary"/>
+                app:tabTextColor="?colorOnSurfaceVariant"/>
         </com.google.android.material.appbar.AppBarLayout>
 
         <com.fastaccess.ui.widgets.ViewPagerView

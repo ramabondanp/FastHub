@@ -390,12 +390,6 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
         }
     }
 
-    protected void hideShowShadow(boolean show) {
-        if (appbar != null) {
-            appbar.setElevation(show ? getResources().getDimension(R.dimen.spacing_micro) : 0.0f);
-        }
-    }
-
     protected void changeStatusBarColor(boolean isTransparent) {
         if (!isTransparent) {
             getWindow().setStatusBarColor(ViewHelper.getSurfaceColor(this));

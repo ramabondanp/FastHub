@@ -2,7 +2,7 @@
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <SwitchPreference
+    <SwitchPreferenceCompat
         android:defaultValue="true"
         android:icon="@drawable/ic_ring"
         android:key="notificationEnabled"
@@ -18,14 +18,14 @@
         android:summary="@string/background_job_summary"
         android:title="@string/background_job_title"/>
 
-    <SwitchPreference
+    <SwitchPreferenceCompat
         android:defaultValue="false"
         android:icon="@drawable/ic_check"
         android:key="markNotificationAsRead"
         android:summary="@string/mark_notification_summary"
         android:title="@string/mark_notification_title"/>
 
-    <SwitchPreference
+    <SwitchPreferenceCompat
         android:defaultValue="true"
         android:icon="@drawable/ic_ring_sound"
         android:key="notificationSound"

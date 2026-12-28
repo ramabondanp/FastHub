@@ -19,9 +19,10 @@ import android.widget.ImageView;
 
 import com.fastaccess.R;
 import com.fastaccess.helper.ActivityHelper;
+import com.fastaccess.helper.NavigationBarHelper;
 import com.fastaccess.helper.Logger;
 
-import it.sephiroth.android.library.bottomnavigation.BottomNavigation;
+import com.google.android.material.navigation.NavigationBarView;
 
 public class RecyclerViewFastScroller extends FrameLayout {
 
@@ -32,7 +33,7 @@ public class RecyclerViewFastScroller extends FrameLayout {
     private RecyclerView recyclerView;
     private RecyclerView.LayoutManager layoutManager;
     private AppBarLayout appBarLayout;
-    private BottomNavigation bottomNavigation;
+    private NavigationBarView bottomNavigation;
     private boolean toggled;
     private boolean registeredObserver = false;
 
@@ -114,7 +115,7 @@ public class RecyclerViewFastScroller extends FrameLayout {
                 appBarLayout.setExpanded(false, true);
             }
             if (bottomNavigation != null) {
-                bottomNavigation.setExpanded(false, true);
+                NavigationBarHelper.setExpanded(bottomNavigation, false);
             }
             toggled = true;
         }
@@ -127,7 +128,7 @@ public class RecyclerViewFastScroller extends FrameLayout {
                     appBarLayout.setExpanded(true, true);
                 }
                 if (bottomNavigation != null) {
-                    bottomNavigation.setExpanded(true, true);
+                    NavigationBarHelper.setExpanded(bottomNavigation, true);
                 }
                 toggled = false;
             }

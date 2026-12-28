@@ -136,7 +136,6 @@ dependencies {
     implementation "com.github.bumptech.glide:glide:${glideVersion}"
     implementation 'cn.gavinliu:ShapedImageView:0.8.7'
     implementation "com.jakewharton:butterknife:${butterKnifeVersion}"
-    implementation 'it.sephiroth.android.library.bottomnavigation:bottom-navigation:2.0.2'
     implementation 'io.reactivex.rxjava2:rxjava:2.2.15'
     implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
     implementation 'com.squareup.okhttp3:logging-interceptor:4.2.2'

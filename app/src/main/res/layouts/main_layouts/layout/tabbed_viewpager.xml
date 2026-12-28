@@ -14,11 +14,10 @@
         android:layout_height="wrap_content"
         android:background="?colorSurface"
         android:clipToPadding="false"
-        android:elevation="@dimen/spacing_micro"
         android:paddingStart="@dimen/keyline_1"
         app:tabGravity="center"
         app:tabSelectedTextColor="?colorAccent"
-        app:tabTextColor="?android:textColorTertiary"
+        app:tabTextColor="?colorOnSurfaceVariant"
         tools:ignore="RtlSymmetry"/>
 
     <com.fastaccess.ui.widgets.ViewPagerView

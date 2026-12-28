@@ -15,6 +15,7 @@ import android.widget.ProgressBar;
 import com.evernote.android.state.State;
 import com.fastaccess.R;
 import com.fastaccess.helper.ActivityHelper;
+import com.fastaccess.helper.NavigationBarHelper;
 import com.fastaccess.helper.AppHelper;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.Bundler;
@@ -25,7 +26,7 @@ import com.fastaccess.ui.widgets.StateLayout;
 import com.prettifier.pretty.PrettifyWebView;
 
 import butterknife.BindView;
-import it.sephiroth.android.library.bottomnavigation.BottomNavigation;
+import com.google.android.material.navigation.NavigationBarView;
 
 /**
  * Created by Kosh on 28 Nov 2016, 9:27 PM
@@ -39,7 +40,7 @@ public class ViewerFragment extends BaseFragment<ViewerMvp.View, ViewerPresenter
     @BindView(R.id.webView) PrettifyWebView webView;
     @BindView(R.id.stateLayout) StateLayout stateLayout;
     private AppBarLayout appBarLayout;
-    private BottomNavigation bottomNavigation;
+    private NavigationBarView bottomNavigation;
     private boolean isAppBarMoving;
     private boolean isAppBarExpanded = true;
     private boolean isAppBarListener;
@@ -170,7 +171,7 @@ public class ViewerFragment extends BaseFragment<ViewerMvp.View, ViewerPresenter
                 if (!isAppBarMoving && shouldExpand != isAppBarExpanded) {
                     isAppBarMoving = true;
                     isAppBarExpanded = shouldExpand;
-                    bottomNavigation.setExpanded(shouldExpand, true);
+                    NavigationBarHelper.setExpanded(bottomNavigation, shouldExpand);
                     appBarLayout.setExpanded(shouldExpand, true);
                     webView.setNestedScrollingEnabled(shouldExpand);
                     if (shouldExpand)

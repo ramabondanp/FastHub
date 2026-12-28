@@ -26,14 +26,13 @@
 
         <com.fastaccess.ui.widgets.FontButton
             android:id="@+id/reload"
-            style="@style/Widget.AppCompat.Button.Borderless.Colored"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_xs_large"
             android:gravity="center"
             android:text="@string/reload"
-            android:textAppearance="@style/TextAppearance.AppCompat.Title"
-            android:textColor="@color/carrot"/>
+            android:textColor="?colorPrimary"/>
 
     </LinearLayout>
 </merge>

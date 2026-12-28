@@ -2,10 +2,7 @@ package com.fastaccess.ui.modules.repos;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,9 +30,9 @@ import com.fastaccess.helper.AppHelper;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.Bundler;
 import com.fastaccess.helper.InputHelper;
+import com.fastaccess.helper.NavigationBarHelper;
 import com.fastaccess.helper.ParseDateFormat;
 import com.fastaccess.helper.PrefGetter;
-import com.fastaccess.helper.TypeFaceHelper;
 import com.fastaccess.helper.ViewHelper;
 import com.fastaccess.provider.colors.ColorsProvider;
 import com.fastaccess.provider.scheme.LinkParserHelper;
@@ -67,7 +64,7 @@ import butterknife.BindView;
 import butterknife.OnCheckedChanged;
 import butterknife.OnClick;
 import butterknife.OnLongClick;
-import it.sephiroth.android.library.bottomnavigation.BottomNavigation;
+import com.google.android.material.navigation.NavigationBarView;
 
 /**
  * Created by Kosh on 09 Dec 2016, 4:17 PM
@@ -83,7 +80,7 @@ public class RepoPagerActivity extends BaseActivity<RepoPagerMvp.View, RepoPager
     @BindView(R.id.starRepo) FontTextView starRepo;
     @BindView(R.id.watchRepo) FontTextView watchRepo;
     @BindView(R.id.license) FontTextView license;
-    @BindView(R.id.bottomNavigation) BottomNavigation bottomNavigation;
+    @BindView(R.id.bottomNavigation) NavigationBarView bottomNavigation;
     @BindView(R.id.fab) FloatingActionButton fab;
     @BindView(R.id.language) FontTextView language;
     @BindView(R.id.detailsIcon) View detailsIcon;
@@ -170,7 +167,7 @@ public class RepoPagerActivity extends BaseActivity<RepoPagerMvp.View, RepoPager
                 @Override public void onHidden(FloatingActionButton fab) {
                     super.onHidden(fab);
                     if (appbar != null) appbar.setExpanded(false, true);
-                    bottomNavigation.setExpanded(false, true);
+                    NavigationBarHelper.setExpanded(bottomNavigation, false);
                     AnimHelper.mimicFabVisibility(true, filterLayout, null);
                 }
             });
@@ -329,23 +326,20 @@ public class RepoPagerActivity extends BaseActivity<RepoPagerMvp.View, RepoPager
                     .add(R.id.container, new DummyFragment(), "DummyFragment")
                     .commit();
         }
-        Typeface myTypeface = TypeFaceHelper.getTypeface();
-        bottomNavigation.setDefaultTypeface(myTypeface);
-        fab.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        bottomNavigation.setOnItemSelectedListener(item -> false); // until the repository has loaded
+        bottomNavigation.setOnItemReselectedListener(item -> {});
         showHideFab();
     }
 
     @Override public void onNavigationChanged(@RepoPagerMvp.RepoNavigationType int navType) {
         if (navType == RepoPagerMvp.PROFILE) {
             getPresenter().onModuleChanged(getSupportFragmentManager(), navType);
-            bottomNavigation.setSelectedIndex(this.navType, true);
             return;
         }
         this.navType = navType;
-        //noinspection WrongConstant
-        try {
-            if (bottomNavigation.getSelectedIndex() != navType) bottomNavigation.setSelectedIndex(navType, true);
-        } catch (Exception ignored) {}
+        NavigationBarHelper.select(bottomNavigation, navType == RepoPagerMvp.ISSUES ? R.id.issues
+                : navType == RepoPagerMvp.PULL_REQUEST ? R.id.pullRequests
+                : navType == RepoPagerMvp.PROJECTS ? R.id.projects : R.id.code);
         showHideFab();
         getPresenter().onModuleChanged(getSupportFragmentManager(), navType);
     }
@@ -381,7 +375,7 @@ public class RepoPagerActivity extends BaseActivity<RepoPagerMvp.View, RepoPager
         showWhich = -1;
         setTaskName(getPresenter().getRepo().getFullName());
         Repo repoModel = getPresenter().getRepo();
-        bottomNavigation.setOnMenuItemClickListener(getPresenter());
+        bottomNavigation.setOnItemSelectedListener(item -> getPresenter().onMenuItemSelect(item.getItemId()));
         if (repoModel.getTopics() != null && !repoModel.getTopics().isEmpty()) {
             tagsIcon.setVisibility(View.VISIBLE);
             topicsList.setAdapter(new TopicsAdapter(repoModel.getTopics()));
@@ -491,8 +485,7 @@ public class RepoPagerActivity extends BaseActivity<RepoPagerMvp.View, RepoPager
 
     @Override public void disableIssueTab() {
         showMessage(R.string.error, R.string.repo_issues_is_disabled);
-        bottomNavigation.setMenuItemEnabled(1, false);
-        bottomNavigation.setSelectedIndex(this.navType, true);
+        bottomNavigation.getMenu().findItem(R.id.issues).setEnabled(false);
     }
 
     @Override public void openUserProfile() {

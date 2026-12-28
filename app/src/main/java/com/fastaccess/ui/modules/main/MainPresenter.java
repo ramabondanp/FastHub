@@ -126,13 +126,20 @@ public class MainPresenter extends BasePresenter<MainMvp.View> implements MainMv
         toAdd.onHiddenChanged(false);
     }
 
-    @Override public void onMenuItemSelect(@IdRes int id, int position, boolean fromUser) {
-        if (getView() != null) {
-            getView().onNavigationChanged(position);
-        }
+    @Override public boolean onMenuItemSelect(@IdRes int id) {
+        int navType = getNavigationType(id);
+        sendToView(view -> view.onNavigationChanged(navType));
+        return navType != MainMvp.PROFILE; // opens another screen
     }
 
-    @Override public void onMenuItemReselect(@IdRes int id, int position, boolean fromUser) {
-        sendToView(view -> view.onScrollTop(position));
+    @Override public void onMenuItemReselect(@IdRes int id) {
+        sendToView(view -> view.onScrollTop(getNavigationType(id)));
+    }
+
+    @MainMvp.NavigationType private int getNavigationType(@IdRes int id) {
+        if (id == R.id.pinned) return MainMvp.ISSUES;
+        if (id == R.id.pullRequests) return MainMvp.PULL_REQUESTS;
+        if (id == R.id.profile) return MainMvp.PROFILE;
+        return MainMvp.FEEDS;
     }
 }

@@ -84,12 +84,11 @@
 
         <com.fastaccess.ui.widgets.FontButton
             android:id="@+id/select"
-            style="@style/Widget.AppCompat.Button.Borderless.Colored"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start"
             android:text="@string/select"
-            android:textAppearance="@style/TextAppearance.AppCompat.Title"
             android:textColor="@color/material_orange_accent_400"
             android:visibility="gone"
             tools:visibility="visible"/>
@@ -101,22 +100,20 @@
 
             <com.fastaccess.ui.widgets.FontButton
                 android:id="@+id/cancel"
-                style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:text="@string/cancel"
-                android:textAppearance="@style/TextAppearance.AppCompat.Title"
-                android:textColor="@color/material_pink_700"/>
+                android:textColor="?colorOnSurfaceVariant"/>
 
             <com.fastaccess.ui.widgets.FontButton
                 android:id="@+id/insert"
-                style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:text="@string/insert"
-                android:textAppearance="@style/TextAppearance.AppCompat.Title"
                 android:textColor="?colorAccent"/>
 
         </LinearLayout>

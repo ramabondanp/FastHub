@@ -1,5 +1,6 @@
 package com.fastaccess.ui.modules.main;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -11,7 +12,6 @@ import com.fastaccess.ui.base.mvp.BaseMvp;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
-import it.sephiroth.android.library.bottomnavigation.BottomNavigation;
 
 /**
  * Created by Kosh on 09 Nov 2016, 7:51 PM
@@ -45,8 +45,11 @@ public interface MainMvp {
         void onUserIsBlackListed();
     }
 
-    interface Presenter extends BaseMvp.FAPresenter,
-            BottomNavigation.OnMenuItemSelectionListener {
+    interface Presenter extends BaseMvp.FAPresenter {
+
+        boolean onMenuItemSelect(@IdRes int id);
+
+        void onMenuItemReselect(@IdRes int id);
 
         boolean canBackPress(@NonNull DrawerLayout drawerLayout);
 

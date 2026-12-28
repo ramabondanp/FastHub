@@ -1,5 +1,6 @@
 package com.fastaccess.ui.modules.repos;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,7 +14,6 @@ import com.fastaccess.ui.modules.filter.chooser.FilterAddChooserListener;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
-import it.sephiroth.android.library.bottomnavigation.BottomNavigation;
 
 /**
  * Created by Kosh on 09 Dec 2016, 4:16 PM
@@ -76,7 +76,9 @@ public interface RepoPagerMvp {
         boolean isCollaborator();
     }
 
-    interface Presenter extends BaseMvp.FAPresenter, BottomNavigation.OnMenuItemSelectionListener {
+    interface Presenter extends BaseMvp.FAPresenter {
+
+        boolean onMenuItemSelect(@IdRes int id);
 
         void onUpdatePinnedEntry(@NonNull String repoId, @NonNull String login);
 

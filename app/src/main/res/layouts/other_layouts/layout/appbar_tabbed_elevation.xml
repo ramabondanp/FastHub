@@ -22,7 +22,7 @@
         android:clipToPadding="false"
         android:paddingStart="@dimen/keyline_1"
         app:tabSelectedTextColor="?colorAccent"
-        app:tabTextColor="?android:textColorTertiary"
+        app:tabTextColor="?colorOnSurfaceVariant"
         tools:ignore="RtlSymmetry"/>
 
 </com.google.android.material.appbar.AppBarLayout>

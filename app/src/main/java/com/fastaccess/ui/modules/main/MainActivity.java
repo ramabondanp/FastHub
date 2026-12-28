@@ -1,7 +1,6 @@
 package com.fastaccess.ui.modules.main;
 
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -15,7 +14,7 @@ import com.fastaccess.data.dao.model.Notification;
 import com.fastaccess.helper.ActivityHelper;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.PrefGetter;
-import com.fastaccess.helper.TypeFaceHelper;
+import com.fastaccess.helper.NavigationBarHelper;
 import com.fastaccess.helper.ViewHelper;
 import com.fastaccess.ui.base.BaseActivity;
 import com.fastaccess.ui.modules.feeds.FeedsFragment;
@@ -32,7 +31,7 @@ import androidx.core.view.GravityCompat;
 import androidx.fragment.app.FragmentManager;
 import butterknife.BindView;
 import butterknife.OnClick;
-import it.sephiroth.android.library.bottomnavigation.BottomNavigation;
+import com.google.android.material.navigation.NavigationBarView;
 import shortbread.Shortcut;
 
 import static com.fastaccess.helper.AppHelper.getFragmentByTag;
@@ -40,7 +39,7 @@ import static com.fastaccess.helper.AppHelper.getFragmentByTag;
 public class MainActivity extends BaseActivity<MainMvp.View, MainPresenter> implements MainMvp.View {
 
     @State @MainMvp.NavigationType int navType = MainMvp.FEEDS;
-    @BindView(R.id.bottomNavigation) BottomNavigation bottomNavigation;
+    @BindView(R.id.bottomNavigation) NavigationBarView bottomNavigation;
     @BindView(R.id.fab) FloatingActionButton fab;
 
     @OnClick(R.id.fab) void onFilter() {}
@@ -70,7 +69,6 @@ public class MainActivity extends BaseActivity<MainMvp.View, MainPresenter> impl
 
         getPresenter().setEnterprise(PrefGetter.isEnterprise());
         selectHome(false);
-        hideShowShadow(navType == MainMvp.FEEDS);
         setToolbarIcon(R.drawable.ic_menu);
         onInit(savedInstanceState);
         fab.setImageResource(R.drawable.ic_filter);
@@ -120,13 +118,11 @@ public class MainActivity extends BaseActivity<MainMvp.View, MainPresenter> impl
     @Override public void onNavigationChanged(@MainMvp.NavigationType int navType) {
         if (navType == MainMvp.PROFILE) {
             getPresenter().onModuleChanged(getSupportFragmentManager(), navType);
-            bottomNavigation.setSelectedIndex(this.navType, true);
             return;
         }
         this.navType = navType;
-        //noinspection WrongConstant
-        if (bottomNavigation.getSelectedIndex() != navType) bottomNavigation.setSelectedIndex(navType, true);
-        hideShowShadow(navType == MainMvp.FEEDS);
+        NavigationBarHelper.select(bottomNavigation, navType == MainMvp.ISSUES ? R.id.pinned
+                : navType == MainMvp.PULL_REQUESTS ? R.id.pullRequests : R.id.feeds);
         getPresenter().onModuleChanged(getSupportFragmentManager(), navType);
     }
 
@@ -187,7 +183,7 @@ public class MainActivity extends BaseActivity<MainMvp.View, MainPresenter> impl
                                 .beginTransaction()
                                 .replace(R.id.container, MyPullsPagerFragment.newInstance(), MyPullsPagerFragment.TAG)
                                 .commit();
-                        bottomNavigation.setSelectedIndex(2, true);
+                        NavigationBarHelper.select(bottomNavigation, R.id.pullRequests);
                         attachFeeds = false;
                     } else if (getIntent().getAction().equalsIgnoreCase("myIssues")) {
                         navType = MainMvp.ISSUES;
@@ -195,11 +191,10 @@ public class MainActivity extends BaseActivity<MainMvp.View, MainPresenter> impl
                                 .beginTransaction()
                                 .replace(R.id.container, MyIssuesPagerFragment.newInstance(), MyIssuesPagerFragment.TAG)
                                 .commit();
-                        bottomNavigation.setSelectedIndex(1, true);
+                        NavigationBarHelper.select(bottomNavigation, R.id.pinned);
                         attachFeeds = false;
                     }
                 }
-                hideShowShadow(navType == MainMvp.FEEDS);
                 if (attachFeeds) {
                     getSupportFragmentManager()
                             .beginTransaction()
@@ -207,9 +202,8 @@ public class MainActivity extends BaseActivity<MainMvp.View, MainPresenter> impl
                             .commit();
                 }
             }
-            Typeface myTypeface = TypeFaceHelper.getTypeface();
-            bottomNavigation.setDefaultTypeface(myTypeface);
-            bottomNavigation.setOnMenuItemClickListener(getPresenter());
+            bottomNavigation.setOnItemSelectedListener(item -> getPresenter().onMenuItemSelect(item.getItemId()));
+            bottomNavigation.setOnItemReselectedListener(item -> getPresenter().onMenuItemReselect(item.getItemId()));
         }
     }
 }

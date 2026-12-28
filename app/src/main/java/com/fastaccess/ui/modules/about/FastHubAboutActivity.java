@@ -29,7 +29,6 @@ import com.fastaccess.ui.modules.changelog.ChangelogBottomSheetDialog;
 import com.fastaccess.ui.modules.repos.RepoPagerActivity;
 import com.fastaccess.ui.modules.repos.issues.create.CreateIssueActivity;
 import com.fastaccess.ui.modules.user.UserPagerActivity;
-import com.mikepenz.aboutlibraries.Libs;
 import com.mikepenz.aboutlibraries.LibsBuilder;
 
 import es.dmoral.toasty.Toasty;
@@ -150,7 +149,7 @@ public class FastHubAboutActivity extends MaterialAboutActivity {
                         .text(R.string.open_source_libs)
                         .icon(ContextCompat.getDrawable(context, R.drawable.ic_github))
                         .setOnClickAction(() -> new LibsBuilder()
-                                .withActivityStyle(AppHelper.isNightMode(getResources()) ? Libs.ActivityStyle.DARK : Libs.ActivityStyle.LIGHT)
+                                .withActivityTheme(AppHelper.isNightMode(getResources()) ? R.style.LibrariesTheme_Dark : R.style.LibrariesTheme_Light)
                                 .withAutoDetect(true)
                                 .withActivityTitle(this.getResources().getString(R.string.open_source_libs))
                                 .withAboutIconShown(true)

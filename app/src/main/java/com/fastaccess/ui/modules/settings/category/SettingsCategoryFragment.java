@@ -1,7 +1,7 @@
 package com.fastaccess.ui.modules.settings.category;
 
 import com.google.android.material.color.DynamicColors;
-import androidx.preference.SwitchPreference;
+import androidx.preference.SwitchPreferenceCompat;
 import android.content.Context;
 import android.content.Intent;
 import android.media.RingtoneManager;
@@ -237,7 +237,7 @@ public class SettingsCategoryFragment extends PreferenceFragmentCompat implement
         findPreference("recylerViewAnimation").setOnPreferenceChangeListener(this);
         findPreference("rect_avatar").setOnPreferenceChangeListener(this);
         findPreference("appColor").setOnPreferenceChangeListener(this);
-        SwitchPreference wallpaperColors = (SwitchPreference) findPreference(PrefGetter.WALLPAPER_COLORS);
+        SwitchPreferenceCompat wallpaperColors = (SwitchPreferenceCompat) findPreference(PrefGetter.WALLPAPER_COLORS);
         wallpaperColors.setVisible(DynamicColors.isDynamicColorAvailable());
         wallpaperColors.setChecked(PrefGetter.isWallpaperColorsEnabled());
         wallpaperColors.setOnPreferenceChangeListener(this);

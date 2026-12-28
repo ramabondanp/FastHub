@@ -294,17 +294,24 @@ class RepoPagerPresenter extends BasePresenter<RepoPagerMvp.View> implements Rep
         updatePinned(repo);
     }
 
-    @Override public void onMenuItemSelect(@IdRes int id, int position, boolean fromUser) {
+    @Override public boolean onMenuItemSelect(@IdRes int id) {
         if (id == R.id.issues && (getRepo() != null && !getRepo().isHasIssues())) {
             sendToView(RepoPagerMvp.View::disableIssueTab);
-            return;
+            return false;
         }
-        if (getView() != null && isViewAttached() && fromUser) {
-            getView().onNavigationChanged(position);
-        }
+        if (getView() == null || !isViewAttached()) return false;
+        int navType = getNavigationType(id);
+        getView().onNavigationChanged(navType);
+        return navType != RepoPagerMvp.PROFILE; // opens another screen
     }
 
-    @Override public void onMenuItemReselect(@IdRes int id, int position, boolean fromUser) {}
+    @RepoPagerMvp.RepoNavigationType private int getNavigationType(@IdRes int id) {
+        if (id == R.id.issues) return RepoPagerMvp.ISSUES;
+        if (id == R.id.pullRequests) return RepoPagerMvp.PULL_REQUEST;
+        if (id == R.id.projects) return RepoPagerMvp.PROJECTS;
+        if (id == R.id.profile) return RepoPagerMvp.PROFILE;
+        return RepoPagerMvp.CODE;
+    }
 
     private void updatePinned(Repo repoModel) {
         PinnedRepos pinnedRepos = PinnedRepos.get(repoModel.getFullName());

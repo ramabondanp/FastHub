@@ -136,7 +136,7 @@
 
                     <com.fastaccess.ui.widgets.FontButton
                         android:id="@+id/browserLogin"
-                        style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                        style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/open_in_browser"/>

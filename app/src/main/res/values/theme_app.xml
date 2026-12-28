@@ -7,6 +7,8 @@
     <color name="dark_patch_addition_color">@color/material_green_900</color>
     <color name="dark_patch_deletion_color">@color/material_red_900</color>
     <color name="dark_patch_ref_color">@color/material_blue_grey_500</color>
+    <color name="libraries_light">#FFFBFE</color>
+    <color name="libraries_dark">#1C1B1F</color>
 
     <!-- The colours come from the wallpaper or the chosen accent colour, see ThemeEngine. The accent_ colours are for versions
          of Android which can not generate them. -->
@@ -35,7 +37,11 @@
         <item name="windowActionModeOverlay">true</item>
         <item name="viewInflaterClass">androidx.appcompat.app.AppCompatViewInflater</item>
         <item name="buttonStyle">@style/Widget.Material3.Button.TextButton</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="cardViewStyle">@style/CardStyle</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:fontFamily" tools:ignore="NewApi">@font/app_font</item>
+        <item name="android:popupMenuStyle">@style/Widget.Material3.PopupMenu</item>
+        <item name="preferenceTheme">@style/PreferenceTheme</item>
         <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
         <item name="android:windowAllowReturnTransitionOverlap">true</item>
@@ -76,7 +82,11 @@
         <item name="windowActionModeOverlay">true</item>
         <item name="viewInflaterClass">androidx.appcompat.app.AppCompatViewInflater</item>
         <item name="buttonStyle">@style/Widget.Material3.Button.TextButton</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="cardViewStyle">@style/CardStyle</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:fontFamily" tools:ignore="NewApi">@font/app_font</item>
+        <item name="android:popupMenuStyle">@style/Widget.Material3.PopupMenu</item>
+        <item name="preferenceTheme">@style/PreferenceTheme</item>
         <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
         <item name="android:windowAllowReturnTransitionOverlap">true</item>
@@ -161,6 +171,34 @@
         <item name="colorControlNormal">?colorOnSurface</item>
     </style>
 
+    <style name="CardStyle" parent="CardView">
+        <item name="cardBackgroundColor">?card_background</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="PreferenceTheme" parent="PreferenceThemeOverlay.v14.Material">
+        <item name="switchPreferenceCompatStyle">@style/SwitchPreferenceStyle</item>
+    </style>
+
+    <style name="SwitchPreferenceStyle" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:widgetLayout">@layout/preference_widget_switch</item>
+    </style>
+
+    <style name="LibrariesTheme.Light" parent="AboutLibrariesTheme.Light">
+        <item name="colorPrimary">#FFFBFE</item>
+        <item name="colorPrimaryDark">#FFFBFE</item>
+        <item name="android:windowBackground">@color/libraries_light</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+    </style>
+
+    <style name="LibrariesTheme.Dark" parent="AboutLibrariesTheme">
+        <item name="colorPrimary">#1C1B1F</item>
+        <item name="colorPrimaryDark">#1C1B1F</item>
+        <item name="android:windowBackground">@color/libraries_dark</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+    </style>
+
     <style name="AppBarStyle" parent="Widget.Material3.AppBarLayout">
         <item name="android:background">?colorSurface</item>
         <item name="liftOnScroll">false</item>
@@ -179,6 +217,7 @@
     <style name="DialogTheme" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@drawable/dialog_background</item>
     </style>
 
     <style name="AppTheme.AboutActivity.Light" parent="ThemeLight">

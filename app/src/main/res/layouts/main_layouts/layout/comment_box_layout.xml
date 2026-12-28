@@ -48,14 +48,14 @@
             android:id="@+id/toggleButtons"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?colorSurfaceContainerHigh"
+            android:background="@color/transparent"
             android:contentDescription="@string/expand"
             android:foreground="?selectableItemBackgroundBorderless"
             android:paddingEnd="@dimen/spacing_normal"
             android:paddingStart="@dimen/spacing_normal"
             android:rotation="180"
             android:src="@drawable/arrow_toggle_drawable"
-            android:tint="?colorAccent"/>
+            android:tint="?colorOnSurfaceVariant"/>
 
         <com.fastaccess.ui.widgets.markdown.MarkdownEditText
             android:id="@+id/commentText"
@@ -74,7 +74,7 @@
             android:id="@+id/sendComment"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?colorSurfaceContainerHigh"
+            android:background="@color/transparent"
             android:contentDescription="@string/comment"
             android:foreground="?selectableItemBackgroundBorderless"
             android:paddingEnd="@dimen/spacing_normal"

@@ -12,5 +12,5 @@
     app:tint="?colorOnPrimaryContainer"
     android:visibility="gone"
     app:fabSize="normal"
-    app:layout_behavior="@string/bbn_fab_default_behavior"
+    app:layout_behavior="com.fastaccess.ui.widgets.FloatingActionButtonBehavior"
     tools:visibility="visible"/>

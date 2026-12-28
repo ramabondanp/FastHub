@@ -82,7 +82,7 @@
                 app:tabGravity="fill"
                 app:tabMode="scrollable"
                 app:tabSelectedTextColor="?colorAccent"
-                app:tabTextColor="?android:textColorTertiary"
+                app:tabTextColor="?colorOnSurfaceVariant"
                 tools:ignore="RtlSymmetry"/>
         </com.google.android.material.appbar.AppBarLayout>
 
