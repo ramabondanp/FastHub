@@ -32,12 +32,12 @@ public class TeamReposFragment extends BaseFragment<TeamReposMvp.View, TeamRepos
     @BindView(R.id.refresh) SwipeRefreshLayout refresh;
     @BindView(R.id.stateLayout) StateLayout stateLayout;
     @BindView(R.id.fastScroller) RecyclerViewFastScroller fastScroller;
-    private OnLoadMore<Long> onLoadMore;
+    private OnLoadMore<String> onLoadMore;
     private ReposAdapter adapter;
 
-    public static TeamReposFragment newInstance(long id) {
+    public static TeamReposFragment newInstance(@NonNull String org, @NonNull String slug) {
         TeamReposFragment view = new TeamReposFragment();
-        view.setArguments(Bundler.start().put(BundleConstant.EXTRA, id).end());
+        view.setArguments(Bundler.start().put(BundleConstant.EXTRA, slug).put(BundleConstant.EXTRA_TWO, org).end());
         return view;
     }
 
@@ -79,7 +79,7 @@ public class TeamReposFragment extends BaseFragment<TeamReposMvp.View, TeamRepos
     }
 
     @NonNull @Override public TeamReposPresenter providePresenter() {
-        return new TeamReposPresenter();
+        return new TeamReposPresenter(getArguments().getString(BundleConstant.EXTRA_TWO));
     }
 
     @Override public void showProgress(@StringRes int resId) {
@@ -104,15 +104,15 @@ public class TeamReposFragment extends BaseFragment<TeamReposMvp.View, TeamRepos
         super.showMessage(titleRes, msgRes);
     }
 
-    @NonNull @Override public OnLoadMore<Long> getLoadMore() {
+    @NonNull @Override public OnLoadMore<String> getLoadMore() {
         if (onLoadMore == null) {
-            onLoadMore = new OnLoadMore<>(getPresenter(), getArguments().getLong(BundleConstant.EXTRA));
+            onLoadMore = new OnLoadMore<>(getPresenter(), getArguments().getString(BundleConstant.EXTRA));
         }
         return onLoadMore;
     }
 
     @Override public void onRefresh() {
-        getPresenter().onCallApi(1, getArguments().getLong(BundleConstant.EXTRA));
+        getPresenter().onCallApi(1, getArguments().getString(BundleConstant.EXTRA));
     }
 
     @Override public void onClick(View view) {

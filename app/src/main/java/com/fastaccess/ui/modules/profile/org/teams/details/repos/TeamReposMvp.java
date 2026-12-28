@@ -21,12 +21,12 @@ interface TeamReposMvp {
     interface View extends BaseMvp.FAView, SwipeRefreshLayout.OnRefreshListener, android.view.View.OnClickListener {
         void onNotifyAdapter(@Nullable List<Repo> items, int page);
 
-        @NonNull OnLoadMore<Long> getLoadMore();
+        @NonNull OnLoadMore<String> getLoadMore();
     }
 
     interface Presenter extends BaseMvp.FAPresenter,
             BaseViewHolder.OnItemClickListener<Repo>,
-            BaseMvp.PaginationListener<Long> {
+            BaseMvp.PaginationListener<String> {
 
         @NonNull ArrayList<Repo> getRepos();
 

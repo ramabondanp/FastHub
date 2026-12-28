@@ -22,12 +22,12 @@ interface TeamMembersMvp {
     interface View extends BaseMvp.FAView, SwipeRefreshLayout.OnRefreshListener, android.view.View.OnClickListener {
         void onNotifyAdapter(@Nullable List<User> items, int page);
 
-        @NonNull OnLoadMore<Long> getLoadMore();
+        @NonNull OnLoadMore<String> getLoadMore();
     }
 
     interface Presenter extends BaseMvp.FAPresenter,
             BaseViewHolder.OnItemClickListener<User>,
-            BaseMvp.PaginationListener<Long> {
+            BaseMvp.PaginationListener<String> {
 
         @NonNull ArrayList<User> getFollowers();
 

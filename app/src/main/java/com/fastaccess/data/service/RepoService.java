@@ -71,10 +71,10 @@ public interface RepoService {
     @NonNull @GET("repos/{owner}/{repo}/subscription")
     Observable<RepoSubscriptionModel> isWatchingRepo(@Path("owner") String owner, @Path("repo") String repo);
 
-    @NonNull @PUT("user/subscriptions/{owner}/{repo}")
-    Observable<Response<Boolean>> watchRepo(@Path("owner") String owner, @Path("repo") String repo);
+    @NonNull @PUT("repos/{owner}/{repo}/subscription")
+    Observable<RepoSubscriptionModel> watchRepo(@Path("owner") String owner, @Path("repo") String repo, @Body RepoSubscriptionModel body);
 
-    @NonNull @DELETE("user/subscriptions/{owner}/{repo}")
+    @NonNull @DELETE("repos/{owner}/{repo}/subscription")
     Observable<Response<Boolean>> unwatchRepo(@Path("owner") String owner, @Path("repo") String repo);
 
     @NonNull @GET("repos/{owner}/{repo}/commits")
@@ -102,7 +102,7 @@ public interface RepoService {
     @Headers("Accept: application/vnd.github.VERSION.full+json")
     Observable<Pageable<Release>> getTagReleases(@Path("owner") String owner, @Path("repo") String repo, @Query("page") int page);
 
-    @NonNull @GET("repos/{owner}/{repo}/tags/{tag}")
+    @NonNull @GET("repos/{owner}/{repo}/releases/tags/{tag}")
     @Headers("Accept: application/vnd.github.VERSION.full+json")
     Observable<Release> getTagRelease(@Path("owner") String owner, @Path("repo") String repo, @Path("tag") String tag);
 

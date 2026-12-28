@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
 import com.fastaccess.R;
+import com.fastaccess.data.dao.RepoSubscriptionModel;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.Bundler;
 import com.fastaccess.provider.rest.RestProvider;
@@ -206,8 +207,10 @@ public class GithubActionService extends IntentService {
     private void watchRepo(@Nullable String id, @Nullable String login, boolean isEnterprise) {
         if (id != null && login != null) {
             String msg = getString(R.string.watching, id);
+            RepoSubscriptionModel subscription = new RepoSubscriptionModel();
+            subscription.setSubscribed(true);
             RestProvider.getRepoService(isEnterprise)
-                    .watchRepo(login, id)
+                    .watchRepo(login, id, subscription)
                     .doOnSubscribe(disposable -> showNotification(msg))
                     .subscribeOn(Schedulers.io())
                     .subscribe(response -> {

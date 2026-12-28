@@ -19,6 +19,7 @@ import java.util.ArrayList;
 class OrgTeamPresenter extends BasePresenter<OrgTeamMvp.View> implements OrgTeamMvp.Presenter {
 
     private ArrayList<TeamsModel> users = new ArrayList<>();
+    private String org;
     private int page;
     private int previousTotal;
     private int lastPage = Integer.MAX_VALUE;
@@ -47,6 +48,7 @@ class OrgTeamPresenter extends BasePresenter<OrgTeamMvp.View> implements OrgTeam
         if (parameter == null) {
             throw new NullPointerException("Username is null");
         }
+        org = parameter;
         if (page == 1) {
             lastPage = Integer.MAX_VALUE;
             sendToView(view -> view.getLoadMore().reset());
@@ -74,7 +76,7 @@ class OrgTeamPresenter extends BasePresenter<OrgTeamMvp.View> implements OrgTeam
 
     @Override public void onItemClick(int position, View v, TeamsModel item) {
         Logger.e(item.getUrl());
-        TeamPagerActivity.startActivity(v.getContext(), item.getId(), item.getName());
+        TeamPagerActivity.startActivity(v.getContext(), org, item.getSlug(), item.getName());
     }
 
     @Override public void onItemLongClick(int position, View v, TeamsModel item) {}

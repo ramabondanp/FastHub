@@ -226,9 +226,9 @@ import lombok.Setter;
                 .collect(Collectors.toList());
     }
 
-    @NonNull public static List<FragmentPagerAdapterModel> buildForTeam(@NonNull Context context, long id) {
-        return Stream.of(new FragmentPagerAdapterModel(context.getString(R.string.members), TeamMembersFragment.newInstance(id)),
-                new FragmentPagerAdapterModel(context.getString(R.string.repos), TeamReposFragment.newInstance(id)))
+    @NonNull public static List<FragmentPagerAdapterModel> buildForTeam(@NonNull Context context, @NonNull String org, @NonNull String slug) {
+        return Stream.of(new FragmentPagerAdapterModel(context.getString(R.string.members), TeamMembersFragment.newInstance(org, slug)),
+                new FragmentPagerAdapterModel(context.getString(R.string.repos), TeamReposFragment.newInstance(org, slug)))
                 .collect(Collectors.toList());
     }
 

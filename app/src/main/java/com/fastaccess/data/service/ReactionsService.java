@@ -42,9 +42,21 @@ public interface ReactionsService {
                                                   @Path("repo") @NonNull String repo,
                                                   @Path("id") long id);
 
-    @DELETE("reactions/{id}")
-    @Headers("Accept: application/vnd.github.squirrel-girl-preview")
-    Observable<Response<Boolean>> delete(@Path("id") long id);
+    @DELETE("repos/{owner}/{repo}/issues/comments/{id}/reactions/{reactionId}")
+    Observable<Response<Boolean>> deleteIssueCommentReaction(@NonNull @Path("owner") String owner, @NonNull @Path("repo") String repo,
+                                         @Path("id") long id, @Path("reactionId") long reactionId);
+
+    @DELETE("repos/{owner}/{repo}/issues/{id}/reactions/{reactionId}")
+    Observable<Response<Boolean>> deleteIssueReaction(@NonNull @Path("owner") String owner, @NonNull @Path("repo") String repo,
+                                         @Path("id") long id, @Path("reactionId") long reactionId);
+
+    @DELETE("repos/{owner}/{repo}/comments/{id}/reactions/{reactionId}")
+    Observable<Response<Boolean>> deleteCommitReaction(@NonNull @Path("owner") String owner, @NonNull @Path("repo") String repo,
+                                         @Path("id") long id, @Path("reactionId") long reactionId);
+
+    @DELETE("repos/{owner}/{repo}/pulls/comments/{id}/reactions/{reactionId}")
+    Observable<Response<Boolean>> deleteCommentReviewReaction(@NonNull @Path("owner") String owner, @NonNull @Path("repo") String repo,
+                                         @Path("id") long id, @Path("reactionId") long reactionId);
 
     @GET("repos/{owner}/{repo}/issues/comments/{id}/reactions")
     @Headers("Accept: application/vnd.github.squirrel-girl-preview")

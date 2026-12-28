@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import com.fastaccess.data.dao.PostReactionModel;
 import com.fastaccess.data.dao.ReactionsModel;
 import com.fastaccess.data.dao.types.ReactionTypes;
+import com.fastaccess.data.service.ReactionsService;
 import com.fastaccess.helper.InputHelper;
 import com.fastaccess.helper.RxHelper;
 import com.fastaccess.provider.rest.RestProvider;
@@ -18,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import io.reactivex.Observable;
+import retrofit2.Response;
 
 /**
  * Created by Kosh on 09 Apr 2017, 10:40 AM
@@ -72,7 +74,7 @@ public class ReactionsProvider {
             } else {
                 ReactionsModel reactionsModel = getReactionsMap().get(idOrNumber);
                 if (reactionsModel != null) {
-                    return RxHelper.safeObservable(RestProvider.getReactionsService(isEnterprise).delete(reactionsModel.getId()))
+                    return RxHelper.safeObservable(deleteReaction(reactionsModel.getId(), idOrNumber, login, repoId, reactionType, isEnterprise))
                             .doOnNext(booleanResponse -> {
                                 if (booleanResponse.code() == 204) {
                                     getReactionsMap().remove(idOrNumber);
@@ -84,6 +86,21 @@ public class ReactionsProvider {
         return null;
     }
 
+
+    @NonNull private Observable<Response<Boolean>> deleteReaction(long reactionId, long idOrNumber, @NonNull String login, @NonNull String repoId,
+                                                                  @ReactionType int reactionType, boolean isEnterprise) {
+        ReactionsService service = RestProvider.getReactionsService(isEnterprise);
+        switch (reactionType) {
+            case HEADER:
+                return service.deleteIssueReaction(login, repoId, idOrNumber, reactionId);
+            case REVIEW_COMMENT:
+                return service.deleteCommentReviewReaction(login, repoId, idOrNumber, reactionId);
+            case COMMIT:
+                return service.deleteCommitReaction(login, repoId, idOrNumber, reactionId);
+            default:
+                return service.deleteIssueCommentReaction(login, repoId, idOrNumber, reactionId);
+        }
+    }
 
     public boolean isPreviouslyReacted(long idOrNumber, @IdRes int vId) {
         ReactionsModel reactionsModel = getReactionsMap().get(idOrNumber);

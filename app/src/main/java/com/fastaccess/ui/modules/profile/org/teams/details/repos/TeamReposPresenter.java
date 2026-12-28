@@ -17,9 +17,14 @@ import java.util.ArrayList;
 
 class TeamReposPresenter extends BasePresenter<TeamReposMvp.View> implements TeamReposMvp.Presenter {
     private ArrayList<Repo> repos = new ArrayList<>();
+    private final String org;
     private int page;
     private int previousTotal;
     private int lastPage = Integer.MAX_VALUE;
+
+    TeamReposPresenter(@NonNull String org) {
+        this.org = org;
+    }
 
     @Override public int getCurrentPage() {
         return page;
@@ -41,9 +46,9 @@ class TeamReposPresenter extends BasePresenter<TeamReposMvp.View> implements Tea
         super.onError(throwable);
     }
 
-    @Override public boolean onCallApi(int page, @Nullable Long parameter) {
+    @Override public boolean onCallApi(int page, @Nullable String parameter) {
         if (parameter == null) {
-            throw new NullPointerException("Username is null");
+            throw new NullPointerException("Team is null");
         }
         if (page == 1) {
             lastPage = Integer.MAX_VALUE;
@@ -54,7 +59,7 @@ class TeamReposPresenter extends BasePresenter<TeamReposMvp.View> implements Tea
             sendToView(TeamReposMvp.View::hideProgress);
             return false;
         }
-        makeRestCall(RestProvider.getOrgService(isEnterprise()).getTeamRepos(parameter, page),
+        makeRestCall(RestProvider.getOrgService(isEnterprise()).getTeamRepos(org, parameter, page),
                 repoModelPageable -> {
                     lastPage = repoModelPageable.getLast();
                     sendToView(view -> view.onNotifyAdapter(repoModelPageable.getItems(), page));

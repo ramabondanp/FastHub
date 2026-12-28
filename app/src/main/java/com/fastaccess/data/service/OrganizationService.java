@@ -35,9 +35,9 @@ public interface OrganizationService {
 
     @GET("orgs/{org}/members") Observable<Pageable<User>> getOrgMembers(@NonNull @Path("org") String org, @Query("page") int page);
 
-    @GET("teams/{id}/members") Observable<Pageable<User>> getTeamMembers(@Path("id") long id, @Query("page") int page);
+    @GET("orgs/{org}/teams/{slug}/members") Observable<Pageable<User>> getTeamMembers(@Path("org") String org, @Path("slug") String slug, @Query("page") int page);
 
-    @GET("teams/{id}/repos") Observable<Pageable<Repo>> getTeamRepos(@Path("id") long id, @Query("page") int page);
+    @GET("orgs/{org}/teams/{slug}/repos") Observable<Pageable<Repo>> getTeamRepos(@Path("org") String org, @Path("slug") String slug, @Query("page") int page);
 
     @GET("users/{username}/events/orgs/{org}")
     Observable<Pageable<Event>> getReceivedEvents(@NonNull @Path("username") String userName,

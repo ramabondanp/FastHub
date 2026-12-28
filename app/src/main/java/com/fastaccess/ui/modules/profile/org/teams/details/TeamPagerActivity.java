@@ -12,6 +12,7 @@ import com.fastaccess.R;
 import com.fastaccess.data.dao.FragmentPagerAdapterModel;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.Bundler;
+import com.fastaccess.helper.InputHelper;
 import com.fastaccess.ui.adapter.FragmentsPagerAdapter;
 import com.fastaccess.ui.base.BaseActivity;
 import com.fastaccess.ui.base.BaseFragment;
@@ -29,17 +30,19 @@ import com.evernote.android.state.State;
 
 public class TeamPagerActivity extends BaseActivity {
 
-    @State long id;
+    @State String org;
+    @State String slug;
     @State String name;
 
     @BindView(R.id.tabs) TabLayout tabs;
     @BindView(R.id.tabbedPager) ViewPagerView pager;
 
-    public static void startActivity(@NonNull Context context, long id, @NonNull String name) {
+    public static void startActivity(@NonNull Context context, @NonNull String org, @NonNull String slug, @NonNull String name) {
         Intent intent = new Intent(context, TeamPagerActivity.class);
         intent.putExtras(Bundler
                 .start()
-                .put(BundleConstant.ID, id)
+                .put(BundleConstant.ID, slug)
+                .put(BundleConstant.EXTRA_TWO, org)
                 .put(BundleConstant.EXTRA, name)
                 .end());
         context.startActivity(intent);
@@ -68,16 +71,17 @@ public class TeamPagerActivity extends BaseActivity {
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) {
-            id = getIntent().getExtras().getLong(BundleConstant.ID);
+            slug = getIntent().getExtras().getString(BundleConstant.ID);
+            org = getIntent().getExtras().getString(BundleConstant.EXTRA_TWO);
             name = getIntent().getExtras().getString(BundleConstant.EXTRA);
         }
         setTitle(name);
-        if (id <= 0) {
+        if (InputHelper.isEmpty(org) || InputHelper.isEmpty(slug)) {
             finish();
             return;
         }
         FragmentsPagerAdapter adapter = new FragmentsPagerAdapter(getSupportFragmentManager(),
-                FragmentPagerAdapterModel.buildForTeam(this, id));
+                FragmentPagerAdapterModel.buildForTeam(this, org, slug));
         pager.setAdapter(adapter);
         tabs.setTabGravity(TabLayout.GRAVITY_FILL);
         tabs.setTabMode(TabLayout.MODE_FIXED);

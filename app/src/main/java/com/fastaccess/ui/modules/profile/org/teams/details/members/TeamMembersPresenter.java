@@ -17,9 +17,14 @@ import java.util.ArrayList;
 class TeamMembersPresenter extends BasePresenter<TeamMembersMvp.View> implements TeamMembersMvp.Presenter {
 
     private ArrayList<User> users = new ArrayList<>();
+    private final String org;
     private int page;
     private int previousTotal;
     private int lastPage = Integer.MAX_VALUE;
+
+    TeamMembersPresenter(@NonNull String org) {
+        this.org = org;
+    }
 
     @Override public int getCurrentPage() {
         return page;
@@ -41,9 +46,9 @@ class TeamMembersPresenter extends BasePresenter<TeamMembersMvp.View> implements
         super.onError(throwable);
     }
 
-    @Override public boolean onCallApi(int page, @Nullable Long parameter) {
+    @Override public boolean onCallApi(int page, @Nullable String parameter) {
         if (parameter == null) {
-            throw new NullPointerException("Username is null");
+            throw new NullPointerException("Team is null");
         }
         if (page == 1) {
             lastPage = Integer.MAX_VALUE;
@@ -54,7 +59,7 @@ class TeamMembersPresenter extends BasePresenter<TeamMembersMvp.View> implements
             sendToView(TeamMembersMvp.View::hideProgress);
             return false;
         }
-        makeRestCall(RestProvider.getOrgService(isEnterprise()).getTeamMembers(parameter, page),
+        makeRestCall(RestProvider.getOrgService(isEnterprise()).getTeamMembers(org, parameter, page),
                 response -> {
                     lastPage = response.getLast();
                     sendToView(view -> view.onNotifyAdapter(response.getItems(), page));
