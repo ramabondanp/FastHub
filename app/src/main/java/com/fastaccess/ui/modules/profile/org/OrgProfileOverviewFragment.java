@@ -106,7 +106,7 @@ public class OrgProfileOverviewFragment extends BaseFragment<OrgProfileOverviewM
         if (!InputHelper.isEmpty(userModel.getEmail())) {
             email.setVisibility(View.VISIBLE);
         }
-        projects.setVisibility(userModel.isHasOrganizationProjects() ? View.VISIBLE : View.GONE);
+        projects.setVisibility(View.GONE); // Hidden: GitHub removed the classic projects API this screen uses.
     }
 
     @Override protected int fragmentLayout() {

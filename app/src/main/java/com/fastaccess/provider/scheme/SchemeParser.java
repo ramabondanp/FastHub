@@ -30,7 +30,6 @@ import com.fastaccess.ui.modules.repos.code.files.activity.RepoFilesActivity;
 import com.fastaccess.ui.modules.repos.code.releases.ReleasesListActivity;
 import com.fastaccess.ui.modules.repos.issues.create.CreateIssueActivity;
 import com.fastaccess.ui.modules.repos.issues.issue.details.IssuePagerActivity;
-import com.fastaccess.ui.modules.repos.projects.details.ProjectPagerActivity;
 import com.fastaccess.ui.modules.repos.pull_requests.pull_request.details.PullRequestPagerActivity;
 import com.fastaccess.ui.modules.repos.wiki.WikiActivity;
 import com.fastaccess.ui.modules.search.SearchActivity;
@@ -109,7 +108,7 @@ public class SchemeParser {
             }
         }
         if (data.getPathSegments() != null && !data.getPathSegments().isEmpty()) {
-            if (IGNORED_LIST.contains(data.getPathSegments().get(0))) return null;
+            if (IGNORED_LIST.contains(data.getPathSegments().get(0)) || isProject(data)) return null;
             return getIntentForURI(context, data, showRepoBtn);
         }
         return null;
@@ -135,7 +134,6 @@ public class SchemeParser {
             if (TextUtils.equals(authority, HOST_DEFAULT) || TextUtils.equals(authority, RAW_AUTHORITY) ||
                     TextUtils.equals(authority, API_AUTHORITY) || isEnterprise) {
                 Intent trending = getTrending(context, data);
-                Intent projects = getRepoProject(context, data);
                 Intent userIntent = getUser(context, data);
                 Intent repoIssues = getRepoIssueIntent(context, data);
                 Intent repoPulls = getRepoPullRequestIntent(context, data);
@@ -150,7 +148,7 @@ public class SchemeParser {
                 Intent blob = getBlob(context, data);
                 Intent label = getLabel(context, data);
                 Intent search = getSearchIntent(context, data);
-                Optional<Intent> intentOptional = returnNonNull(trending, projects, search, userIntent, repoIssues, repoPulls,
+                Optional<Intent> intentOptional = returnNonNull(trending, search, userIntent, repoIssues, repoPulls,
                         pullRequestIntent, label, commit, commits, createIssueIntent, issueIntent, releasesIntent, repoIntent,
                         repoWikiIntent, blob);
                 Optional<Intent> empty = Optional.empty();
@@ -312,23 +310,13 @@ public class SchemeParser {
         }
     }
 
-    @Nullable private static Intent getRepoProject(@NonNull Context context, @NonNull Uri uri) {
+    /**
+     * Matches {owner}/{repo}/projects, orgs/{org}/projects and users/{user}/projects. They open in the browser, because GitHub removed the
+     * classic projects API the project screens use.
+     */
+    private static boolean isProject(@NonNull Uri uri) {
         List<String> segments = uri.getPathSegments();
-        if (segments == null || segments.size() < 3) return null;
-        String owner = segments.get(0);
-        String repoName = segments.get(1);
-        if (segments.size() == 3 && "projects".equalsIgnoreCase(segments.get(2))) {
-            return RepoPagerActivity.createIntent(context, repoName, owner, RepoPagerMvp.PROJECTS);
-        } else if (segments.size() == 4 && "projects".equalsIgnoreCase(segments.get(2))) {
-            try {
-                int projectId = Integer.parseInt(segments.get(segments.size() - 1));
-                if (projectId > 0) {
-                    return ProjectPagerActivity.Companion.getIntent(context, owner, repoName, projectId,
-                            LinkParserHelper.isEnterprise(uri.toString()));
-                }
-            } catch (Exception ignored) {}
-        }
-        return null;
+        return segments.size() >= 3 && "projects".equalsIgnoreCase(segments.get(2));
     }
 
     @Nullable private static Intent getWiki(@NonNull Context context, @NonNull Uri uri) {
