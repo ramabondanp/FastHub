@@ -1,8 +1,8 @@
 query getPinnedRepos($login: String!) {
   user(login: $login) {
-    pinnedRepositories(first: 100) {
-      edges {
-        node {
+    pinnedItems(first: 6, types: [REPOSITORY]) {
+      nodes {
+        ... on Repository {
           name
           url
           issues(states: [OPEN]) {

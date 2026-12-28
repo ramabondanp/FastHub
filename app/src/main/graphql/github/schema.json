@@ -1778,92 +1778,68 @@
               "deprecationReason": null
             },
             {
-              "name": "pinnedRepositories",
-              "description": "A list of repositories this user has pinned to their profile",
+              "name": "pinnedItems",
+              "description": "A list of repositories and gists this profile owner has pinned to their profile",
+              "isDeprecated": false,
+              "deprecationReason": null,
               "args": [
                 {
-                  "name": "first",
-                  "description": "Returns the first _n_ elements from the list.",
-                  "type": {
-                    "kind": "SCALAR",
-                    "name": "Int",
-                    "ofType": null
-                  },
-                  "defaultValue": null
-                },
-                {
-                  "name": "after",
-                  "description": "Returns the elements in the list that come after the specified global ID.",
-                  "type": {
-                    "kind": "SCALAR",
-                    "name": "String",
-                    "ofType": null
-                  },
-                  "defaultValue": null
-                },
-                {
-                  "name": "last",
-                  "description": "Returns the last _n_ elements from the list.",
-                  "type": {
-                    "kind": "SCALAR",
-                    "name": "Int",
-                    "ofType": null
-                  },
-                  "defaultValue": null
-                },
-                {
-                  "name": "before",
-                  "description": "Returns the elements in the list that come before the specified global ID.",
-                  "type": {
-                    "kind": "SCALAR",
-                    "name": "String",
-                    "ofType": null
-                  },
-                  "defaultValue": null
-                },
-                {
-                  "name": "privacy",
-                  "description": "If non-null, filters repositories according to privacy",
-                  "type": {
-                    "kind": "ENUM",
-                    "name": "RepositoryPrivacy",
-                    "ofType": null
-                  },
-                  "defaultValue": null
-                },
-                {
-                  "name": "orderBy",
-                  "description": "Ordering options for repositories returned from the connection",
-                  "type": {
-                    "kind": "INPUT_OBJECT",
-                    "name": "RepositoryOrder",
-                    "ofType": null
-                  },
-                  "defaultValue": null
-                },
-                {
-                  "name": "affiliations",
-                  "description": "Affiliation options for repositories returned from the connection",
+                  "name": "types",
+                  "description": "Filter the types of pinned items that are returned.",
+                  "defaultValue": null,
                   "type": {
                     "kind": "LIST",
                     "name": null,
                     "ofType": {
-                      "kind": "ENUM",
-                      "name": "RepositoryAffiliation",
-                      "ofType": null
+                      "kind": "NON_NULL",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "PinnableItemType",
+                        "ofType": null
+                      }
                     }
-                  },
-                  "defaultValue": null
+                  }
                 },
                 {
-                  "name": "isLocked",
-                  "description": "If non-null, filters repositories according to whether they have been locked",
+                  "name": "after",
+                  "description": "Returns the elements in the list that come after the specified cursor.",
+                  "defaultValue": null,
                   "type": {
                     "kind": "SCALAR",
-                    "name": "Boolean",
+                    "name": "String",
                     "ofType": null
-                  },
-                  "defaultValue": null
+                  }
+                },
+                {
+                  "name": "before",
+                  "description": "Returns the elements in the list that come before the specified cursor.",
+                  "defaultValue": null,
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "first",
+                  "description": "Returns the first _n_ elements from the list.",
+                  "defaultValue": null,
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "last",
+                  "description": "Returns the last _n_ elements from the list.",
+                  "defaultValue": null,
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
                 }
               ],
               "type": {
@@ -1871,12 +1847,10 @@
                 "name": null,
                 "ofType": {
                   "kind": "OBJECT",
-                  "name": "RepositoryConnection",
+                  "name": "PinnableItemConnection",
                   "ofType": null
                 }
-              },
-              "isDeprecated": false,
-              "deprecationReason": null
+              }
             },
             {
               "name": "pullRequests",
@@ -34121,6 +34095,200 @@
             }
           ],
           "enumValues": null,
+          "possibleTypes": null
+        },
+        {
+          "kind": "OBJECT",
+          "name": "PinnableItemConnection",
+          "description": "The connection type for PinnableItem.",
+          "fields": [
+            {
+              "name": "edges",
+              "description": "A list of edges.",
+              "isDeprecated": false,
+              "deprecationReason": null,
+              "args": [],
+              "type": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PinnableItemEdge",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "nodes",
+              "description": "A list of nodes.",
+              "isDeprecated": false,
+              "deprecationReason": null,
+              "args": [],
+              "type": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": {
+                  "kind": "UNION",
+                  "name": "PinnableItem",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "pageInfo",
+              "description": "Information to aid in pagination.",
+              "isDeprecated": false,
+              "deprecationReason": null,
+              "args": [],
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageInfo",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "totalCount",
+              "description": "Identifies the total count of items in the connection.",
+              "isDeprecated": false,
+              "deprecationReason": null,
+              "args": [],
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                }
+              }
+            }
+          ],
+          "inputFields": null,
+          "interfaces": [],
+          "enumValues": null,
+          "possibleTypes": null
+        },
+        {
+          "kind": "OBJECT",
+          "name": "PinnableItemEdge",
+          "description": "An edge in a connection.",
+          "fields": [
+            {
+              "name": "cursor",
+              "description": "A cursor for use in pagination.",
+              "isDeprecated": false,
+              "deprecationReason": null,
+              "args": [],
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "node",
+              "description": "The item at the end of the edge.",
+              "isDeprecated": false,
+              "deprecationReason": null,
+              "args": [],
+              "type": {
+                "kind": "UNION",
+                "name": "PinnableItem",
+                "ofType": null
+              }
+            }
+          ],
+          "inputFields": null,
+          "interfaces": [],
+          "enumValues": null,
+          "possibleTypes": null
+        },
+        {
+          "kind": "UNION",
+          "name": "PinnableItem",
+          "description": "Types that can be pinned to a profile page.",
+          "fields": null,
+          "inputFields": null,
+          "interfaces": null,
+          "enumValues": null,
+          "possibleTypes": [
+            {
+              "kind": "OBJECT",
+              "name": "Gist",
+              "ofType": null
+            },
+            {
+              "kind": "OBJECT",
+              "name": "Repository",
+              "ofType": null
+            }
+          ]
+        },
+        {
+          "kind": "ENUM",
+          "name": "PinnableItemType",
+          "description": "Represents items that can be pinned to a profile page or dashboard.",
+          "fields": null,
+          "inputFields": null,
+          "interfaces": null,
+          "enumValues": [
+            {
+              "name": "REPOSITORY",
+              "description": "A repository.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "GIST",
+              "description": "A gist.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "ISSUE",
+              "description": "An issue.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "PROJECT",
+              "description": "A project.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "PULL_REQUEST",
+              "description": "A pull request.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "USER",
+              "description": "A user.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "ORGANIZATION",
+              "description": "An organization.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "TEAM",
+              "description": "A team.",
+              "isDeprecated": false,
+              "deprecationReason": null
+            }
+          ],
           "possibleTypes": null
         }
       ],

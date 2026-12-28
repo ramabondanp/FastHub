@@ -12,6 +12,7 @@ import com.fastaccess.data.dao.model.Login;
 import com.fastaccess.data.dao.model.User;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.InputHelper;
+import com.fastaccess.helper.Logger;
 import com.fastaccess.helper.RxHelper;
 import com.fastaccess.provider.rest.ApolloProdivder;
 import com.fastaccess.provider.rest.RestProvider;
@@ -35,7 +36,7 @@ class ProfileOverviewPresenter extends BasePresenter<ProfileOverviewMvp.View> im
     @com.evernote.android.state.State boolean isFollowing;
     @com.evernote.android.state.State String login;
     private ArrayList<User> userOrgs = new ArrayList<>();
-    private ArrayList<GetPinnedReposQuery.Node> nodes = new ArrayList<>();
+    private ArrayList<GetPinnedReposQuery.AsRepository> nodes = new ArrayList<>();
     private ArrayList<ContributionsDay> contributions = new ArrayList<>();
     private static final String URL = "https://github.com/users/%s/contributions";
 
@@ -111,14 +112,18 @@ class ProfileOverviewPresenter extends BasePresenter<ProfileOverviewMvp.View> im
                         .login(login)
                         .build());
         manageDisposable(RxHelper.getObservable(Rx2Apollo.from(apolloCall))
-                .filter(dataResponse -> !dataResponse.hasErrors())
+                .filter(dataResponse -> {
+                    // GraphQL reports errors with HTTP 200, so they never reach the error callback.
+                    if (dataResponse.hasErrors()) Logger.e(dataResponse.getErrors());
+                    return !dataResponse.hasErrors();
+                })
                 .flatMap(dataResponse -> {
-                    if (dataResponse.data() != null && dataResponse.data().user() != null) {
-                        return Observable.fromIterable(dataResponse.data().user().pinnedRepositories().edges());
+                    if (dataResponse.getData() != null && dataResponse.getData().user() != null) {
+                        return Observable.fromIterable(dataResponse.getData().user().pinnedItems().nodes());
                     }
                     return Observable.empty();
                 })
-                .map(GetPinnedReposQuery.Edge::node)
+                .ofType(GetPinnedReposQuery.AsRepository.class)
                 .toList()
                 .toObservable()
                 .subscribe(nodes1 -> {
@@ -165,7 +170,7 @@ class ProfileOverviewPresenter extends BasePresenter<ProfileOverviewMvp.View> im
         return contributions;
     }
 
-    @NonNull @Override public ArrayList<GetPinnedReposQuery.Node> getNodes() {
+    @NonNull @Override public ArrayList<GetPinnedReposQuery.AsRepository> getNodes() {
         return nodes;
     }
 
@@ -175,7 +180,7 @@ class ProfileOverviewPresenter extends BasePresenter<ProfileOverviewMvp.View> im
 
     private void loadContributions(ArrayList<ContributionsDay> contributions, GitHubContributionsView gitHubContributionsView) {
         List<ContributionsDay> filter = gitHubContributionsView.getLastContributions(contributions);
-        if (filter != null && contributions != null) {
+        if (!filter.isEmpty()) {
             Observable<Bitmap> bitmapObservable = Observable.just(gitHubContributionsView.drawOnCanvas(filter, contributions));
             manageObservable(bitmapObservable
                     .doOnNext(bitmap -> sendToView(view -> view.onInitContributions(bitmap != null))));

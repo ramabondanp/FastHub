@@ -31,7 +31,7 @@ public interface ProfileOverviewMvp {
 
         void onUserNotFound();
 
-        void onInitPinnedRepos(@NonNull List<GetPinnedReposQuery.Node> nodes);
+        void onInitPinnedRepos(@NonNull List<GetPinnedReposQuery.AsRepository> nodes);
     }
 
     interface Presenter extends BaseMvp.FAPresenter {
@@ -56,7 +56,7 @@ public interface ProfileOverviewMvp {
 
         @NonNull ArrayList<ContributionsDay> getContributions();
 
-        @NonNull ArrayList<GetPinnedReposQuery.Node> getNodes();
+        @NonNull ArrayList<GetPinnedReposQuery.AsRepository> getNodes();
 
         @NonNull String getLogin();
     }

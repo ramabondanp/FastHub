@@ -12,14 +12,11 @@ public class ContributionsDay {
 
     // Level is used to record the color of the block
     public int level = Integer.MIN_VALUE;
-    // Data is used to calculated the height of the pillar
-    private int data = Integer.MIN_VALUE;
 
-    public ContributionsDay(int year, int month, int day, int level, int data) {
+    public ContributionsDay(int year, int month, int day, int level) {
         this.year = year;
         this.month = month;
         this.day = day;
         this.level = level;
-        this.data = data;
     }
 }

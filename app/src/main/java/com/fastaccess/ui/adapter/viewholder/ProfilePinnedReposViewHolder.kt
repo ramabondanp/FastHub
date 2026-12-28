@@ -15,7 +15,7 @@ import java.text.NumberFormat
  * Created by kosh on 09/08/2017.
  */
 class ProfilePinnedReposViewHolder private constructor(view: View, adapter: BaseRecyclerAdapter<*, *, *>) :
-        BaseViewHolder<GetPinnedReposQuery.Node>(view, adapter) {
+        BaseViewHolder<GetPinnedReposQuery.AsRepository>(view, adapter) {
 
     @BindView(R.id.title) lateinit var title: FontTextView
     @BindView(R.id.issues) lateinit var issues: FontTextView
@@ -24,9 +24,9 @@ class ProfilePinnedReposViewHolder private constructor(view: View, adapter: Base
     @BindView(R.id.stars) lateinit var stars: FontTextView
     @BindView(R.id.forks) lateinit var forks: FontTextView
 
-    override fun bind(t: GetPinnedReposQuery.Node) {}
+    override fun bind(t: GetPinnedReposQuery.AsRepository) {}
 
-    fun bind(t: GetPinnedReposQuery.Node, numberFormat: NumberFormat) {
+    fun bind(t: GetPinnedReposQuery.AsRepository, numberFormat: NumberFormat) {
         title.text = t.name()
         issues.text = numberFormat.format(t.issues().totalCount())
         pullRequest.text = numberFormat.format(t.pullRequests().totalCount())

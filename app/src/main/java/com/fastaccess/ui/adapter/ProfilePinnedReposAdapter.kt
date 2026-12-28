@@ -11,8 +11,8 @@ import java.text.NumberFormat
  * Created by kosh on 09/08/2017.
  */
 
-class ProfilePinnedReposAdapter(data: List<GetPinnedReposQuery.Node>) : BaseRecyclerAdapter<GetPinnedReposQuery.Node,
-        ProfilePinnedReposViewHolder, BaseViewHolder.OnItemClickListener<GetPinnedReposQuery.Node>>(data) {
+class ProfilePinnedReposAdapter(data: List<GetPinnedReposQuery.AsRepository>) : BaseRecyclerAdapter<GetPinnedReposQuery.AsRepository,
+        ProfilePinnedReposViewHolder, BaseViewHolder.OnItemClickListener<GetPinnedReposQuery.AsRepository>>(data) {
 
     private val numberFormat = NumberFormat.getNumberInstance()!!
 

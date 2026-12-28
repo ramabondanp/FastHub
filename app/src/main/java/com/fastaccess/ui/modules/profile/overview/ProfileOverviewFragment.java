@@ -265,18 +265,18 @@ public class ProfileOverviewFragment extends BaseFragment<ProfileOverviewMvp.Vie
         showMessage(R.string.error, R.string.no_user_found);
     }
 
-    @Override public void onInitPinnedRepos(@NonNull List<GetPinnedReposQuery.Node> nodes) {
+    @Override public void onInitPinnedRepos(@NonNull List<GetPinnedReposQuery.AsRepository> nodes) {
         if (pinnedReposTextView == null) return;
         if (!nodes.isEmpty()) {
             pinnedReposTextView.setVisibility(VISIBLE);
             pinnedReposCard.setVisibility(VISIBLE);
             ProfilePinnedReposAdapter adapter = new ProfilePinnedReposAdapter(nodes);
-            adapter.setListener(new BaseViewHolder.OnItemClickListener<GetPinnedReposQuery.Node>() {
-                @Override public void onItemClick(int position, View v, GetPinnedReposQuery.Node item) {
+            adapter.setListener(new BaseViewHolder.OnItemClickListener<GetPinnedReposQuery.AsRepository>() {
+                @Override public void onItemClick(int position, View v, GetPinnedReposQuery.AsRepository item) {
                     SchemeParser.launchUri(getContext(), item.url().toString());
                 }
 
-                @Override public void onItemLongClick(int position, View v, GetPinnedReposQuery.Node item) {}
+                @Override public void onItemLongClick(int position, View v, GetPinnedReposQuery.AsRepository item) {}
             });
             pinnedList.addDivider();
             pinnedList.setAdapter(adapter);
