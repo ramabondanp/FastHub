@@ -3,9 +3,9 @@ package com.fastaccess.ui.modules.repos.extras.locking
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import android.widget.Spinner
 import com.fastaccess.R
 import com.fastaccess.ui.base.BaseBottomSheetDialog
-import kotlinx.android.synthetic.main.lock_issue_pr_dialog.*
 
 /**
  * Created by Kosh on 10.02.18.
@@ -33,8 +33,9 @@ class LockIssuePrBottomSheetDialog : BaseBottomSheetDialog() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        cancel.setOnClickListener { dismiss() }
-        ok.setOnClickListener {
+        val lockReason = view.findViewById<Spinner>(R.id.lockReason)
+        view.findViewById<View>(R.id.cancel).setOnClickListener { dismiss() }
+        view.findViewById<View>(R.id.ok).setOnClickListener {
             lockIssuePrCallback?.onLock(lockReason.selectedItem as String)
             dismiss()
         }

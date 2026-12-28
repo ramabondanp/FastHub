@@ -20,7 +20,7 @@ import com.fastaccess.ui.modules.main.premium.PremiumActivity
 import com.fastaccess.ui.modules.pinned.PinnedReposActivity
 import com.fastaccess.ui.modules.user.UserPagerActivity
 import com.fastaccess.ui.widgets.recyclerview.BaseViewHolder
-import kotlinx.android.synthetic.main.accounts_menu_layout.*
+import com.fastaccess.ui.widgets.recyclerview.DynamicRecyclerView
 
 /**
  * Created by Kosh on 25.03.18.
@@ -38,7 +38,7 @@ class AccountDrawerFragment : BaseFragment<MainMvp.View, BasePresenter<MainMvp.V
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         pinnedListAdapter.listener = this
-        pinnedList.adapter = pinnedListAdapter
+        view.findViewById<DynamicRecyclerView>(R.id.pinnedList).adapter = pinnedListAdapter
 
         adapter.listener = object : BaseViewHolder.OnItemClickListener<Login> {
             override fun onItemLongClick(position: Int, v: View?, item: Login?) {}
@@ -50,19 +50,19 @@ class AccountDrawerFragment : BaseFragment<MainMvp.View, BasePresenter<MainMvp.V
                         .subscribe({ (activity as? BaseActivity<*, *>?)?.onRestartApp() }, ::println))
             }
         }
-        accLists.adapter = adapter
+        view.findViewById<DynamicRecyclerView>(R.id.accLists).adapter = adapter
 
-        logout.setOnClickListener {
+        view.findViewById<View>(R.id.logout).setOnClickListener {
             postDelayedAndClose {
                 activity?.let {
                     (it as? BaseActivity<*, *>)?.onLogoutPressed()
                 }
             }
         }
-        togglePinned?.setOnClickListener {
+        view.findViewById<View>(R.id.togglePinned).setOnClickListener {
             postDelayedAndClose { PinnedReposActivity.startActivity(it.context) }
         }
-        addAccLayout.setOnClickListener {
+        view.findViewById<View>(R.id.addAccLayout).setOnClickListener {
             postDelayedAndClose {
                 if (PrefGetter.isProEnabled() || PrefGetter.isEnterpriseEnabled()) {
                     val intent = Intent(it.context, LoginChooserActivity::class.java)
@@ -73,12 +73,12 @@ class AccountDrawerFragment : BaseFragment<MainMvp.View, BasePresenter<MainMvp.V
                 }
             }
         }
-        repos.setOnClickListener {
+        view.findViewById<View>(R.id.repos).setOnClickListener {
             postDelayedAndClose {
                 UserPagerActivity.startActivity(it.context, userModel.login, false, PrefGetter.isEnterprise(), 2)
             }
         }
-        starred.setOnClickListener {
+        view.findViewById<View>(R.id.starred).setOnClickListener {
             postDelayedAndClose {
                 UserPagerActivity.startActivity(it.context, userModel.login, false, PrefGetter.isEnterprise(), 3)
             }
@@ -106,11 +106,8 @@ class AccountDrawerFragment : BaseFragment<MainMvp.View, BasePresenter<MainMvp.V
     private fun loadAccount() {
         presenter.manageViewDisposable(Login.getAccounts()
                 .doOnComplete {
-                    if (!adapter.isEmpty) {
-                        toggleAccountsLayout.visibility = View.VISIBLE
-                    } else {
-                        toggleAccountsLayout.visibility = View.GONE
-                    }
+                    view?.findViewById<View>(R.id.toggleAccountsLayout)?.visibility =
+                        if (!adapter.isEmpty) View.VISIBLE else View.GONE
                 }
                 .subscribe({ adapter.addItem(it) }, ::print))
     }

@@ -24,13 +24,14 @@ import com.fastaccess.ui.modules.repos.RepoPagerMvp
 import com.fastaccess.ui.modules.repos.issues.create.CreateIssueActivity
 import com.fastaccess.ui.modules.trending.TrendingActivity
 import com.fastaccess.ui.modules.user.UserPagerActivity
-import kotlinx.android.synthetic.main.main_nav_fragment_layout.*
 
 /**
  * Created by Kosh on 25.03.18.
  */
 class MainDrawerFragment : BaseFragment<MainMvp.View, BasePresenter<MainMvp.View>>(), NavigationView.OnNavigationItemSelectedListener {
 
+    private val mainNav: NavigationView?
+        get() = view?.findViewById(R.id.mainNav)
     private val userModel by lazy { Login.getUser() }
 
     override fun fragmentLayout() = R.layout.main_nav_fragment_layout
@@ -38,14 +39,14 @@ class MainDrawerFragment : BaseFragment<MainMvp.View, BasePresenter<MainMvp.View
     override fun providePresenter() = BasePresenter<MainMvp.View>()
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        mainNav.setNavigationItemSelectedListener(this)
+        mainNav?.setNavigationItemSelectedListener(this)
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
         val activity = activity as? BaseActivity<*, *>? ?: return false
         activity.closeDrawer()
         if (item.isChecked) return false
-        mainNav.postDelayed({
+        mainNav?.postDelayed({
             if (!activity.isFinishing()) {
                 when {
                     item.itemId == R.id.navToRepo -> activity.onNavToRepoClicked()

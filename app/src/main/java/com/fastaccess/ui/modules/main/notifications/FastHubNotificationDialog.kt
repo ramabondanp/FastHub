@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.fragment.app.FragmentManager
 import android.text.Html
 import android.view.View
+import android.widget.TextView
 import butterknife.OnClick
 import com.fastaccess.R
 import com.fastaccess.data.dao.model.AbstractFastHubNotification.NotificationType
@@ -14,7 +15,6 @@ import com.fastaccess.helper.PrefGetter
 import com.fastaccess.ui.base.BaseDialogFragment
 import com.fastaccess.ui.base.mvp.BaseMvp
 import com.fastaccess.ui.base.mvp.presenter.BasePresenter
-import kotlinx.android.synthetic.main.dialog_guide_layout.*
 
 /**
  * Created by Kosh on 17.11.17.
@@ -34,8 +34,8 @@ class FastHubNotificationDialog : BaseDialogFragment<BaseMvp.FAView, BasePresent
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         model?.let {
-            title?.text = it.title
-            description?.text = Html.fromHtml(it.body)
+            view.findViewById<TextView>(R.id.title)?.text = it.title
+            view.findViewById<TextView>(R.id.description)?.text = Html.fromHtml(it.body)
             it.isRead = true
             FastHubNotification.update(it)
         } ?: dismiss()
