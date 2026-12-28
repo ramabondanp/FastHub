@@ -36,6 +36,7 @@ public class CommitLinesViewHolder extends BaseViewHolder<CommitLinesModel> {
         patchAdditionColor = ViewHelper.getPatchAdditionColor(itemView.getContext());
         patchDeletionColor = ViewHelper.getPatchDeletionColor(itemView.getContext());
         patchRefColor = ViewHelper.getPatchRefColor(itemView.getContext());
+        textView.setOnClickListener(this); // Long clickable views consume clicks, so they would not reach the row.
         textView.setOnLongClickListener(this);
     }
 
@@ -47,6 +48,8 @@ public class CommitLinesViewHolder extends BaseViewHolder<CommitLinesModel> {
         leftLinNo.setText(item.getLeftLineNo() > 0 ? String.valueOf(item.getLeftLineNo()) : "  ");
         rightLinNo.setText(item.getRightLineNo() > 0 ? String.valueOf(item.getRightLineNo()) : "  ");
         hasComment.setVisibility(item.isHasCommentedOn() ? View.VISIBLE : View.GONE);
+        leftLinNo.setVisibility(View.VISIBLE);
+        rightLinNo.setVisibility(View.VISIBLE);
         switch (item.getColor()) {
             case CommitLinesModel.ADDITION:
                 textView.setBackgroundColor(patchAdditionColor);
