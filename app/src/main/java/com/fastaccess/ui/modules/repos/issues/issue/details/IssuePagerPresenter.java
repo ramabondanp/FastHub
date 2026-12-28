@@ -164,7 +164,7 @@ class IssuePagerPresenter extends BasePresenter<IssuePagerMvp.View> implements I
         int number = currentIssue.getNumber();
         LockIssuePrModel model = null;
         if (!isLocked() && !InputHelper.isEmpty(reason)) {
-            model = new LockIssuePrModel(true, reason);
+            model = new LockIssuePrModel(reason);
         }
         IssueService issueService = RestProvider.getIssueService(isEnterprise());
         Observable<Response<Boolean>> observable = RxHelper

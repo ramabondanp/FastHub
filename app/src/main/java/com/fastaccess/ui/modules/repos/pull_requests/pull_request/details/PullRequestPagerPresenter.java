@@ -140,7 +140,7 @@ class PullRequestPagerPresenter extends BasePresenter<PullRequestPagerMvp.View> 
         IssueService service = RestProvider.getIssueService(isEnterprise());
         LockIssuePrModel model = null;
         if (!isLocked() && !InputHelper.isEmpty(reason)) {
-            model = new LockIssuePrModel(true, reason);
+            model = new LockIssuePrModel(reason);
         }
         Observable<Response<Boolean>> observable = RxHelper
                 .getObservable(model == null ? service.unlockIssue(login, repoId, issueNumber) :
