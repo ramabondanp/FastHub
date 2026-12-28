@@ -89,7 +89,7 @@ public class ReposViewHolder extends BaseViewHolder<Repo> {
         NumberFormat numberFormat = NumberFormat.getNumberInstance();
         stars.setText(numberFormat.format(repo.getStargazersCount()));
         forks.setText(numberFormat.format(repo.getForks()));
-        date.setText(ParseDateFormat.getTimeAgo(repo.getUpdatedAt()));
+        date.setText(ParseDateFormat.getTimeAgo(repo.getPushedAt() != null ? repo.getPushedAt() : repo.getUpdatedAt()));
         if (!InputHelper.isEmpty(repo.getLanguage())) {
             language.setText(repo.getLanguage());
             language.setTextColor(ColorsProvider.getColorAsColor(repo.getLanguage(), language.getContext()));

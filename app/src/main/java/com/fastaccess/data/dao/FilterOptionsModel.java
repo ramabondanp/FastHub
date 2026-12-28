@@ -22,7 +22,7 @@ public class FilterOptionsModel implements Parcelable {
 
     private String type;
     private String sort = "Pushed";
-    private String sortDirection = "descending";
+    private String sortDirection = "Descending";
     private Map<String, String> queryMap;
     private boolean isPersonalProfile;
 
@@ -61,21 +61,18 @@ public class FilterOptionsModel implements Parcelable {
             queryMap.remove(AFFILIATION);
             queryMap.put(TYPE, type.toLowerCase());
         }
-        //Not supported for organization repo
-        if (!isOrg) {
-            if (sort.contains(" ")) {
-                //full name should be full_name
-                queryMap.put(SORT, sort.replace(" ", "_").toLowerCase());
-            } else {
-                queryMap.put(SORT, sort.toLowerCase());
-            }
-            if (sortDirection.equals(sortDirectionList.get(0))) {
-                //Descending should be desc
-                queryMap.put(DIRECTION, sortDirection.toLowerCase().substring(0, 4));
-            } else {
-                //Ascending should be asc
-                queryMap.put(DIRECTION, sortDirection.toLowerCase().substring(0, 3));
-            }
+        if (sort.contains(" ")) {
+            //full name should be full_name
+            queryMap.put(SORT, sort.replace(" ", "_").toLowerCase());
+        } else {
+            queryMap.put(SORT, sort.toLowerCase());
+        }
+        if (sortDirection.equals(sortDirectionList.get(0))) {
+            //Descending should be desc
+            queryMap.put(DIRECTION, sortDirection.toLowerCase().substring(0, 4));
+        } else {
+            //Ascending should be asc
+            queryMap.put(DIRECTION, sortDirection.toLowerCase().substring(0, 3));
         }
         return queryMap;
     }
