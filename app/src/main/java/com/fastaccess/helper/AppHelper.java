@@ -105,6 +105,17 @@ public class AppHelper {
         return builder.toString();
     }
 
+    /**
+     * Wraps the base context of an activity, so that its resources keep the language chosen in the app when Android refreshes them.
+     */
+    @NonNull public static Context wrapAppLanguage(@NonNull Context context) {
+        Locale locale = getLocale(PrefGetter.getAppLanguage());
+        Locale.setDefault(locale);
+        Configuration configuration = new Configuration(context.getResources().getConfiguration());
+        configuration.setLocale(locale);
+        return context.createConfigurationContext(configuration);
+    }
+
     public static void updateAppLanguage(@NonNull Context context) {
         String lang = PrefGetter.getAppLanguage();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

@@ -560,7 +560,7 @@ public class PullRequestPagerActivity extends BaseActivity<PullRequestPagerMvp.V
         if (getSupportActionBar() != null) {
             getSupportActionBar().setSubtitle(pullRequest.getRepoId());
         }
-        date.setText(SpannableBuilder.builder().append(getPresenter().getMergeBy(pullRequest, getApplicationContext())));
+        date.setText(SpannableBuilder.builder().append(getPresenter().getMergeBy(pullRequest, this)));
         size.setVisibility(View.GONE);
         User userModel = pullRequest.getUser();
         if (userModel != null) {

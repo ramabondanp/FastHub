@@ -3,6 +3,7 @@ package com.fastaccess.ui.base;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
@@ -105,11 +106,16 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
         getPresenter().onSaveInstanceState(presenterStateBundle);
     }
 
+    @Override protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppHelper.wrapAppLanguage(newBase));
+    }
+
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         setTaskName(null);
         setupTheme();
         AppHelper.updateAppLanguage(this);
         super.onCreate(savedInstanceState);
+        setTitleInAppLanguage();
         if (layout() != 0) {
             setContentView(layout());
             ButterKnife.bind(this);
@@ -132,6 +138,16 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
         initEnterpriseExtra(savedInstanceState);
         mainNavDrawer = new MainNavDrawer(this, extraNav);
         setupDrawer();
+    }
+
+    /**
+     * Android resolves the label from the manifest in the language of the device.
+     */
+    private void setTitleInAppLanguage() {
+        try {
+            int label = getPackageManager().getActivityInfo(getComponentName(), 0).labelRes;
+            if (label != 0) setTitle(label);
+        } catch (PackageManager.NameNotFoundException ignored) {}
     }
 
     @Override public boolean onCreateOptionsMenu(Menu menu) {
