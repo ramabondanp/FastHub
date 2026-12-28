@@ -34,6 +34,11 @@ import net.grandcentrix.thirtyinch.TiPresenter;
 
 public class RepoFilesActivity extends BaseActivity {
 
+    /**
+     * Query parameter that marks a link to a folder. Links to a file open the folder which contains it.
+     */
+    public static final String IS_FOLDER = "is_folder";
+
     @State String login;
     @State String repoId;
 
@@ -59,6 +64,7 @@ public class RepoFilesActivity extends BaseActivity {
             String branch = null;
             StringBuilder path = new StringBuilder();
             boolean startWithRepo = false;
+            boolean isFolder = uri.getBooleanQueryParameter(IS_FOLDER, false);
             if (uri.getPathSegments().get(0).equalsIgnoreCase("repos")) {
                 login = uri.getPathSegments().get(1);
                 repoId = uri.getPathSegments().get(2);
@@ -87,7 +93,7 @@ public class RepoFilesActivity extends BaseActivity {
                 repoId = uri.getPathSegments().get(1);
                 branch = uri.getPathSegments().get(2);
             }
-            for (int i = startWithRepo ? 4 : 3; i < uri.getPathSegments().size() - 1; i++) {
+            for (int i = startWithRepo ? 4 : 3; i < uri.getPathSegments().size() - (isFolder ? 0 : 1); i++) {
                 String appendedPath = uri.getPathSegments().get(i);
                 path.append("/").append(appendedPath);
             }

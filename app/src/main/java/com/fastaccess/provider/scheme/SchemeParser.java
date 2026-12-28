@@ -428,12 +428,16 @@ public class SchemeParser {
         List<String> segments = uri.getPathSegments();
         if (segments == null || segments.size() < 4) return null;
         String segmentTwo = segments.get(2);
+        if (segmentTwo.equals("tree")) {
+            Uri folder = getBlobBuilder(uri).buildUpon().appendQueryParameter(RepoFilesActivity.IS_FOLDER, "true").build();
+            return RepoFilesActivity.getIntent(context, folder.toString());
+        }
         String extension = MimeTypeMap.getFileExtensionFromUrl(uri.toString());
         if (InputHelper.isEmpty(extension) || TextUtils.isDigitsOnly(extension)) {
             Uri urlBuilder = LinkParserHelper.getBlobBuilder(uri);
             return RepoFilesActivity.getIntent(context, urlBuilder.toString());
         }
-        if (segmentTwo.equals("blob") || segmentTwo.equals("tree")) {
+        if (segmentTwo.equals("blob")) {
             Uri urlBuilder = getBlobBuilder(uri);
             Logger.e(urlBuilder);
             return CodeViewerActivity.createIntent(context, urlBuilder.toString(), uri.toString());

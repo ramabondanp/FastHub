@@ -72,6 +72,7 @@ public class IssuesViewHolder extends BaseViewHolder<Issue> {
             SpannableBuilder builder = SpannableBuilder.builder();
             if (showRepoName) {
                 PullsIssuesParser parser = PullsIssuesParser.getForIssue(issueModel.getHtmlUrl());
+                if (parser == null) parser = PullsIssuesParser.getForPullRequest(issueModel.getHtmlUrl()); // Search returns both.
                 if (parser != null) builder.bold(parser.getLogin())
                         .append("/")
                         .bold(parser.getRepoId())

@@ -85,10 +85,8 @@ public class SearchUsersFragment extends BaseFragment<SearchUsersMvp.View, Searc
         adapter.setListener(getPresenter());
         recycler.setAdapter(adapter);
         recycler.addKeyLineDivider();
-        if (savedInstanceState != null) {
-            if (!InputHelper.isEmpty(searchQuery) && getPresenter().getUsers().isEmpty() && !getPresenter().isApiCalled()) {
-                onRefresh();
-            }
+        if (!InputHelper.isEmpty(searchQuery) && getPresenter().getUsers().isEmpty() && !getPresenter().isApiCalled()) {
+            onRefresh();
         }
         if (InputHelper.isEmpty(searchQuery)) {
             stateLayout.showEmptyState();
