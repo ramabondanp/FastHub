@@ -41,24 +41,17 @@ class EditRepoFilePresenter : BasePresenter<EditRepoFileMvp.View>(), EditRepoFil
         }
         if (!text.isNullOrBlank() && !description.isNullOrBlank() && !filename.isNullOrBlank()) {
             model?.let {
-                val commitModel = CommitRequestModel(description!!, Base64.encodeToString(text!!.toByteArray(), Base64.DEFAULT), it.sha, it.ref)
+                val commitModel = CommitRequestModel(description!!, Base64.encodeToString(text!!.toByteArray(), Base64.DEFAULT),
+                        if (it.isEdit) it.sha else null, it.ref)
                 val observable = RestProvider.getContentService(isEnterprise).updateCreateFile(it.login, it.repoId,
-                        if (it.path.isNullOrBlank()) {
-                            filename!!
-                        } else {
-                            if (it.path!!.endsWith("/")) {
-                                "${it.path}$filename"
-                            } else {
-                                "${it.path}"
-                            }
-                        }, it.ref, commitModel)
+                        it.getCommitPath(filename!!), it.ref, commitModel)
                 makeRestCall(observable, { sendToView { it.onSuccessfullyCommitted() } })
             }
         }
     }
 
     private fun loadContent() {
-        model?.contentUrl?.let {
+        model?.contentUrl?.takeIf { it.isNotBlank() }?.let {
             makeRestCall(RestProvider.getRepoService(isEnterprise)
                     .getFileAsStream(it), {
                 fileContent = it

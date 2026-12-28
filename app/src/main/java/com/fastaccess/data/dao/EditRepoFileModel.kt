@@ -16,14 +16,24 @@ data class EditRepoFileModel(
     val fileName: String?,
     val isEdit: Boolean
 ) : KotlinParcelable {
+
+    /**
+     * The path to commit to. [path] is the file itself when editing, and the folder to create it in otherwise.
+     */
+    fun getCommitPath(filename: String): String = when {
+        isEdit -> path.orEmpty()
+        path.isNullOrBlank() -> filename
+        else -> "${path.trimEnd('/')}/$filename"
+    }
+
     constructor(parcel: Parcel) : this(
         parcel.readString() ?: "",
         parcel.readString() ?: "",
+        parcel.readString(),
         parcel.readString() ?: "",
-        parcel.readString() ?: "",
-        parcel.readString() ?: "",
-        parcel.readString() ?: "",
-        parcel.readString() ?: "",
+        parcel.readString(),
+        parcel.readString(),
+        parcel.readString(),
         parcel.readBooleanCompat()
     )
 

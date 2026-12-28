@@ -55,9 +55,7 @@ class EditRepoFileActivity : BaseActivity<EditRepoFileMvp.View, EditRepoFilePres
         }
         val path = presenter.model?.path
         if (!path.isNullOrBlank() && presenter.model?.fileName.isNullOrBlank()) {
-            val name = Uri.parse(path)?.lastPathSegment
-            title = name
-            fileName.editText?.setText(name)
+            title = Uri.parse(path)?.lastPathSegment // The folder the new file is created in.
         } else if (!presenter.model?.fileName.isNullOrBlank()) {
             fileName.editText?.setText(presenter.model?.fileName)
             fileName.isEnabled = false
