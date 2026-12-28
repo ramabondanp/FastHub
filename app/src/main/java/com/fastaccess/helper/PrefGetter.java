@@ -399,8 +399,9 @@ public class PrefGetter {
         PrefHelper.set(AMLOD_THEME_ENABLED, true);
     }
 
+    // Every feature is available in this fork: purchases went to the archived upstream app and can no longer be made.
     public static boolean isAmlodEnabled() {
-        return PrefHelper.getBoolean(AMLOD_THEME_ENABLED);
+        return true;
     }
 
     public static void enableMidNightBlueTheme() {
@@ -408,11 +409,11 @@ public class PrefGetter {
     }
 
     public static boolean isMidNightBlueThemeEnabled() {
-        return PrefHelper.getBoolean(MIDNIGHTBLUE_THEME_ENABLED);
+        return true;
     }
 
     public static boolean isBluishEnabled() {
-        return PrefHelper.getBoolean(BLUISH_THEME_ENABLED);
+        return true;
     }
 
     public static void enableBluishTheme() {
@@ -431,19 +432,15 @@ public class PrefGetter {
     }
 
     public static boolean isEnterpriseEnabled() {
-        return PrefHelper.getBoolean(ENTERPRISE_ITEM);
+        return true;
     }
 
     public static boolean isAllFeaturesUnlocked() {
-        return isProEnabled() && isEnterprise();
+        return true;
     }
 
     public static boolean isProEnabled() {
-        return PrefHelper.getBoolean(PRO_ITEMS);
-    }
-
-    public static boolean hasSupported() {
-        return isProEnabled() || isAmlodEnabled() || isBluishEnabled();
+        return true;
     }
 
     public static String getCodeTheme() {
