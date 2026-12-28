@@ -32,10 +32,10 @@ public interface UserRestService {
 
     @GET("users/{username}") Observable<User> getUser(@Path("username") @NonNull String username);
 
-    @GET("users/{username}/received_events")
+    @GET("users/{username}/received_events?per_page=100")
     Observable<Pageable<Event>> getReceivedEvents(@NonNull @Path("username") String userName, @Query("page") int page);
 
-    @GET("users/{username}/events")
+    @GET("users/{username}/events?per_page=100")
     Observable<Pageable<Event>> getUserEvents(@NonNull @Path("username") String userName, @Query("page") int page);
 
     @GET("users/{username}/repos")

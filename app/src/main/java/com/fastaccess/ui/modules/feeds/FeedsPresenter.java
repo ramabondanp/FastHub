@@ -32,6 +32,8 @@ import com.fastaccess.ui.modules.repos.code.releases.ReleasesListActivity;
 import com.fastaccess.ui.modules.repos.wiki.WikiActivity;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import io.reactivex.Observable;
 
@@ -81,12 +83,26 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
         }
         makeRestCall(observable, response -> {
             lastPage = response.getLast();
+            sortByDate(response.getItems());
             if (getCurrentPage() == 1) {
                 manageDisposable(Event.save(response.getItems(), user));
             }
             sendToView(view -> view.onNotifyAdapter(response.getItems(), page));
         });
         return true;
+    }
+
+    /**
+     * GitHub does not return events in chronological order and has no option to sort them.
+     */
+    static void sortByDate(@Nullable List<Event> events) {
+        if (events == null) return;
+        Collections.sort(events, (a, b) -> {
+            if (a.getCreatedAt() == null || b.getCreatedAt() == null) {
+                return Boolean.compare(a.getCreatedAt() == null, b.getCreatedAt() == null);
+            }
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
     }
 
     @Override public int getCurrentPage() {

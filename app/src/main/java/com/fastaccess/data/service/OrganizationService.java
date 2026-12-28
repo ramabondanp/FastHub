@@ -39,7 +39,7 @@ public interface OrganizationService {
 
     @GET("orgs/{org}/teams/{slug}/repos") Observable<Pageable<Repo>> getTeamRepos(@Path("org") String org, @Path("slug") String slug, @Query("page") int page);
 
-    @GET("users/{username}/events/orgs/{org}")
+    @GET("users/{username}/events/orgs/{org}?per_page=100")
     Observable<Pageable<Event>> getReceivedEvents(@NonNull @Path("username") String userName,
                                                   @NonNull @Path("org") String org, @Query("page") int page);
 
