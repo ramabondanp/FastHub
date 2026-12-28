@@ -36,7 +36,6 @@ import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
-import java.io.File;
 import java.lang.reflect.Modifier;
 
 import androidx.annotation.NonNull;
@@ -114,7 +113,8 @@ public class RestProvider {
             if (!TextUtils.isEmpty(authToken)) {
                 request.addRequestHeader("Authorization", authToken.startsWith("Basic") ? authToken : "token " + authToken);
             }
-            String fileName = new File(url).getName();
+            // Links to private files carry a token after the path, which does not belong in the name.
+            String fileName = InputHelper.toString(uri.getLastPathSegment());
             if (!InputHelper.isEmpty(extension)) {
                 fileName += extension;
             }
