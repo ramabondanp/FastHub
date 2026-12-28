@@ -3,26 +3,28 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-android-extensions'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'com.apollographql.android'
-apply plugin: 'com.novoda.build-properties'
-apply plugin: 'io.fabric'
 apply plugin: 'com.google.firebase.firebase-perf'
 
-buildProperties {
-    notThere {
-        using rootProject.file('debug_gradle.properties')
-    }
-    secrets {
-        using rootProject.file('release_gradle.properties')
-    }
+// release_gradle.properties (not in git) overrides the public debug keys.
+def appProperties = new Properties()
+["debug_gradle.properties", "release_gradle.properties"].each { name ->
+    def propertiesFile = rootProject.file(name)
+    if (propertiesFile.exists()) propertiesFile.withInputStream { appProperties.load(it) }
 }
+def secret = { String key ->
+    def value = appProperties.getProperty(key)
+    if (value == null) throw new GradleException("Missing '$key' in debug_gradle.properties or release_gradle.properties")
+    return value
+}
+def quoted = { String value -> '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"' }
 
 android {
     signingConfigs {
         signing {
-            keyAlias((buildProperties.secrets['android_key_alias'] | buildProperties.notThere['android_key_alias']).string)
-            keyPassword((buildProperties.secrets['android_store_password'] | buildProperties.notThere['android_store_password']).string)
+            keyAlias secret('android_key_alias')
+            keyPassword secret('android_store_password')
             storeFile file('fastaccess-public')
-            storePassword((buildProperties.secrets['android_store_password'] | buildProperties.notThere['android_store_password']).string)
+            storePassword secret('android_store_password')
         }
     }
     compileSdkVersion 29
@@ -32,10 +34,10 @@ android {
         targetSdkVersion 29
         versionCode 473
         versionName "4.7.3"
-        buildConfigString "GITHUB_CLIENT_ID", (buildProperties.secrets['github_client_id'] | buildProperties.notThere['github_client_id']).string
-        buildConfigString "GITHUB_SECRET", (buildProperties.secrets['github_secret'] | buildProperties.notThere['github_secret']).string
-        buildConfigString "IMGUR_CLIENT_ID", (buildProperties.secrets['imgur_client_id'] | buildProperties.notThere['imgur_client_id']).string
-        buildConfigString "IMGUR_SECRET", (buildProperties.secrets['imgur_secret'] | buildProperties.notThere['imgur_secret']).string
+        buildConfigField "String", "GITHUB_CLIENT_ID", quoted(secret('github_client_id'))
+        buildConfigField "String", "GITHUB_SECRET", quoted(secret('github_secret'))
+        buildConfigField "String", "IMGUR_CLIENT_ID", quoted(secret('imgur_client_id'))
+        buildConfigField "String", "IMGUR_SECRET", quoted(secret('imgur_secret'))
         buildConfigField "String", "REST_URL", '"https://api.github.com/"'
         buildConfigField "String", "IMGUR_URL", '"https://api.imgur.com/3/"'
         multiDexEnabled true
@@ -56,7 +58,6 @@ android {
         debug {
             applicationIdSuffix ".debug"
             versionNameSuffix "-debug"
-            ext.alwaysUpdateBuildId = false
         }
     }
 
@@ -95,13 +96,6 @@ android {
         jumboMode true
         javaMaxHeapSize "4g"
     }
-}
-
-repositories {
-    maven { url "https://clojars.org/repo/" }
-    maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
-    maven { url "https://jitpack.io" }
-    maven { url 'https://maven.fabric.io/public' }
 }
 
 dependencies {
@@ -152,7 +146,6 @@ dependencies {
     implementation "com.google.android.gms:play-services-base:17.1.0"
     implementation('com.github.b3er.rxfirebase:firebase-database-kotlin:11.2.0') { transitive = false }
     implementation('com.github.b3er.rxfirebase:firebase-database:11.2.0') { transitive = false }
-    implementation('com.crashlytics.sdk.android:crashlytics:2.9.0@aar') { transitive = true }
     implementation "com.github.miguelbcr:RxBillingService:0.0.3"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:${kotlin_version}"
     implementation 'org.jsoup:jsoup:1.12.1'
