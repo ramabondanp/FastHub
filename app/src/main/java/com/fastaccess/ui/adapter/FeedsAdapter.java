@@ -2,6 +2,7 @@ package com.fastaccess.ui.adapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.DiffUtil;
 import android.view.ViewGroup;
 
 import com.fastaccess.data.dao.model.Event;
@@ -45,6 +46,8 @@ public class FeedsAdapter extends BaseRecyclerAdapter<Event, FeedsViewHolder, Ba
 
     @Override protected void onBindView(FeedsViewHolder holder, int position) {
         Event event = getItem(position);
+        Event previousEvent = holder.getEvent();
+        if (visibilityListener != null && previousEvent != null && previousEvent != event) visibilityListener.onEventHidden(previousEvent);
         holder.bind(event);
         if (visibilityListener != null) visibilityListener.onEventShown(event);
     }
@@ -56,6 +59,37 @@ public class FeedsAdapter extends BaseRecyclerAdapter<Event, FeedsViewHolder, Ba
 
     public void setVisibilityListener(@Nullable OnEventVisibilityListener visibilityListener) {
         this.visibilityListener = visibilityListener;
+    }
+
+    /**
+     * Replaces the events without moving the ones on screen.
+     */
+    public void updateItems(@NonNull List<Event> events) {
+        List<Event> oldEvents = new ArrayList<>(getData());
+        DiffUtil.DiffResult result = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override public int getOldListSize() {
+                return oldEvents.size();
+            }
+
+            @Override public int getNewListSize() {
+                return events.size();
+            }
+
+            @Override public boolean areItemsTheSame(int oldPosition, int newPosition) {
+                return oldEvents.get(oldPosition).getId() == events.get(newPosition).getId();
+            }
+
+            @Override public boolean areContentsTheSame(int oldPosition, int newPosition) {
+                return false; // the time and the details can differ
+            }
+
+            @Override public Object getChangePayload(int oldPosition, int newPosition) {
+                return events.get(newPosition); // keeps the row from blinking
+            }
+        }, false);
+        getData().clear();
+        getData().addAll(events);
+        result.dispatchUpdatesTo(this);
     }
 
     public void onEventChanged(@NonNull Event event) {

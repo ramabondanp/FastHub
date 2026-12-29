@@ -5,6 +5,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.fragment.app.FragmentActivity;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.fastaccess.R;
 import com.fastaccess.data.dao.model.Event;
@@ -18,7 +19,9 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
@@ -35,6 +38,35 @@ public class FeedsAdapterTest {
         TextView title = holder.itemView.findViewById(R.id.title);
         assertEquals("octocat reviewed pull request in a/b#7", title.getText().toString());
         assertEquals(View.GONE, holder.itemView.findViewById(R.id.description).getVisibility());
+    }
+
+    @Test public void updatesItemsAroundTheKnownOnes() {
+        FeedsAdapter adapter = new FeedsAdapter(new ArrayList<>(Arrays.asList(event(2), event(1))));
+        List<String> changes = new ArrayList<>();
+        adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override public void onChanged() {
+                changes.add("all");
+            }
+
+            @Override public void onItemRangeInserted(int start, int count) {
+                changes.add("+" + start + ":" + count);
+            }
+
+            @Override public void onItemRangeRemoved(int start, int count) {
+                changes.add("-" + start + ":" + count);
+            }
+        });
+        List<Event> events = Arrays.asList(event(4), event(3), event(2));
+        adapter.updateItems(events);
+
+        assertEquals(events, adapter.getData());
+        assertEquals(Arrays.asList("-1:1", "+0:2"), changes);
+    }
+
+    private static Event event(long id) {
+        Event event = new Event();
+        event.setId(id);
+        return event;
     }
 
     @Test public void bindsPushedCommits() {

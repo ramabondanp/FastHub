@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 
 import io.reactivex.Observable;
 
@@ -24,7 +25,7 @@ public class EventsLoaderTest {
 
     private final List<List<User>> following = new ArrayList<>();
     private final List<List<Event>> events = new ArrayList<>();
-    private final List<Integer> requestedPages = new ArrayList<>();
+    private final List<Integer> requestedPages = Collections.synchronizedList(new ArrayList<>());
     private boolean followingFails;
     private static long nextId = 1;
 
@@ -35,7 +36,7 @@ public class EventsLoaderTest {
                     return followingFails ? Observable.error(new IOException()) : Observable.just(page(following, page));
                 }
                 requestedPages.add(page);
-                if (events.get(page - 1) == null) return Observable.error(new IOException());
+                if (page <= events.size() && events.get(page - 1) == null) return Observable.error(new IOException());
                 return Observable.just(page(events, page));
             });
     private final EventsLoader loader = new EventsLoader();
@@ -70,6 +71,7 @@ public class EventsLoaderTest {
         events.add(Collections.singletonList(third));
 
         assertSameEvents(Arrays.asList(first, second, third, fourth), load());
+        Collections.sort(requestedPages);
         assertEquals(Arrays.asList(1, 2, 3), requestedPages);
     }
 
@@ -79,6 +81,21 @@ public class EventsLoaderTest {
         events.add(null);
 
         assertEquals(5, load().size());
+    }
+
+    @Test(timeout = 10000) public void requestsThePagesAtTheSameTime() {
+        CountDownLatch requests = new CountDownLatch(3);
+        assertEquals(0, loader.load(page -> {
+            requests.countDown();
+            requests.await(); // only goes on once all pages are requested
+            return Observable.just(new Pageable<>());
+        }).blockingFirst().size());
+    }
+
+    @Test(expected = RuntimeException.class) public void failsWhenTheFirstPageFails() {
+        following.add(Collections.emptyList());
+        events.add(null);
+        load();
     }
 
     @Test public void sortsNewestFirstAndUndatedLast() {
@@ -114,7 +131,7 @@ public class EventsLoaderTest {
      */
     private static <M extends android.os.Parcelable> Pageable<M> page(List<List<M>> pages, int page) {
         Pageable<M> response = new Pageable<>();
-        response.setItems(pages.get(page - 1));
+        response.setItems(page <= pages.size() ? pages.get(page - 1) : Collections.emptyList());
         if (page < pages.size()) {
             response.setNext(page + 1);
             response.setLast(pages.size());

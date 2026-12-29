@@ -97,11 +97,14 @@ public class FeedsFragment extends BaseFragment<FeedsMvp.View, FeedsPresenter> i
             adapter.clear();
             return;
         }
-        if (page <= 1) {
-            adapter.insertItems(items);
-        } else {
-            adapter.addItems(items);
-        }
+        boolean isAtTop = !recycler.canScrollVertically(-1);
+        adapter.updateItems(items);
+        if (isAtTop) recycler.scrollToPosition(0);
+    }
+
+    @Override public void onShowSavedEvents(@NonNull List<Event> events) {
+        stateLayout.hideProgress(); // the refresh indicator stays
+        adapter.insertItems(events);
     }
 
     @Override public void onEventChanged(@NonNull Event event) {

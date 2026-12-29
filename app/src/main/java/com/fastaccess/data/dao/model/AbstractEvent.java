@@ -3,7 +3,6 @@ package com.fastaccess.data.dao.model;
 import android.os.Parcel;
 import android.os.Parcelable;
 import androidx.annotation.NonNull;
-import android.text.TextUtils;
 
 import com.fastaccess.App;
 import com.fastaccess.data.dao.PayloadModel;
@@ -41,34 +40,27 @@ import lombok.NoArgsConstructor;
     @SerializedName("public") boolean publicEvent;
     @Nullable String login;
 
-    @NonNull
-    public static Disposable save(@androidx.annotation.Nullable List<Event> events, @androidx.annotation.Nullable String user) {
-        return RxHelper.getSingle(Single.fromPublisher(s -> {
-            try {
-                Login login = Login.getUser();
-                if (login == null) {
-                    s.onNext("");
-                    s.onComplete();
-                    return;
-                }
-                BlockingEntityStore<Persistable> dataSource = App.getInstance().getDataStore().toBlocking();
+    /**
+     * Replaces the saved feed of the user.
+     */
+    @NonNull public static Disposable save(@NonNull List<Event> events) {
+        return RxHelper.getSingle(Single.fromCallable(() -> {
+            Login login = Login.getUser();
+            if (login == null) return false;
+            BlockingEntityStore<Persistable> dataSource = App.getInstance().getDataStore().toBlocking();
+            return dataSource.runInTransaction(() -> { // much faster than one for each event
                 dataSource.delete(Event.class)
                         .where(Event.LOGIN.isNull()
                                 .or(Event.LOGIN.eq(login.getLogin())))
                         .get()
                         .value();
-                if (events != null && !events.isEmpty() && TextUtils.equals(login.getLogin(), user)) {
-                    for (Event event : events) {
-                        dataSource.delete(Event.class).where(Event.ID.eq(event.getId())).get().value();
-                        event.setLogin(login.getLogin());
-                        dataSource.insert(event);
-                    }
+                for (Event event : events) {
+                    dataSource.delete(Event.class).where(Event.ID.eq(event.getId())).get().value();
+                    event.setLogin(login.getLogin());
+                    dataSource.insert(event);
                 }
-                s.onNext("");
-            } catch (Exception e) {
-                s.onError(e);
-            }
-            s.onComplete();
+                return true;
+            });
         })).subscribe(o -> {/*donothing*/}, Throwable::printStackTrace);
     }
 

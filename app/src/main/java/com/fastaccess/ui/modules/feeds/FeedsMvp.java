@@ -28,6 +28,11 @@ public interface FeedsMvp {
 
         void onNotifyAdapter(@Nullable List<Event> events, int page);
 
+        /**
+         * Shows the saved events while the new ones are still loading.
+         */
+        void onShowSavedEvents(@NonNull List<Event> events);
+
         void onEventChanged(@NonNull Event event);
 
         void onOpenRepoChooser(@NonNull ArrayList<SimpleUrlsModel> models);

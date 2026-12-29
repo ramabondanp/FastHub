@@ -10,6 +10,7 @@ import com.fastaccess.data.dao.types.EventsType;
 import com.fastaccess.data.service.UserRestService;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -22,7 +23,7 @@ import io.reactivex.schedulers.Schedulers;
 
 /**
  * Loads all pages of a feed at once. GitHub doesn't return events in chronological order and has no option to sort them, so a later
- * page can have newer events than the one before. It never returns more than 300 events.
+ * page can have newer events than the one before. It never returns more than 300 events, which are three pages.
  */
 class EventsLoader {
 
@@ -32,13 +33,25 @@ class EventsLoader {
     @NonNull private volatile Set<String> following = Collections.emptySet();
 
     /**
-     * Newest first.
+     * Newest first. The pages are requested at the same time, as waiting for each other takes much longer.
      */
     @NonNull Observable<List<Event>> load(@NonNull Function<Integer, Observable<Pageable<Event>>> service) {
-        return loadPage(service, 1, new ArrayList<>(), new HashSet<>()).map(events -> {
-            sortByDate(events);
-            return events;
-        });
+        return Observable.zip(
+                loadPage(service, 1),
+                loadPage(service, 2).onErrorReturnItem(Collections.emptyList()),
+                loadPage(service, 3).onErrorReturnItem(Collections.emptyList()),
+                (first, second, third) -> {
+                    List<Event> events = new ArrayList<>();
+                    Set<Long> ids = new HashSet<>();
+                    for (List<Event> page : Arrays.asList(first, second, third)) {
+                        for (Event event : page) {
+                            // New events move the older ones to the next page, which then come twice.
+                            if (ids.add(event.getId())) events.add(event);
+                        }
+                    }
+                    sortByDate(events);
+                    return events;
+                });
     }
 
     /**
@@ -49,7 +62,7 @@ class EventsLoader {
         logins.add(toKey(login));
         return Observable.zip(
                 loadFollowing(service, login, 1, logins).onErrorReturnItem(following).subscribeOn(Schedulers.io()),
-                load(page -> service.getReceivedEvents(login, page)).subscribeOn(Schedulers.io()),
+                load(page -> service.getReceivedEvents(login, page)),
                 (result, events) -> {
                     following = result;
                     List<Event> shown = new ArrayList<>();
@@ -60,18 +73,10 @@ class EventsLoader {
                 });
     }
 
-    @NonNull private static Observable<List<Event>> loadPage(@NonNull Function<Integer, Observable<Pageable<Event>>> service, int page,
-                                                             @NonNull List<Event> events, @NonNull Set<Long> ids) {
-        return Observable.defer(() -> service.apply(page)).flatMap(response -> {
-            if (response.getItems() != null) {
-                for (Event event : response.getItems()) {
-                    // New events move the older ones to the next page, which then come twice.
-                    if (ids.add(event.getId())) events.add(event);
-                }
-            }
-            if (response.getNext() <= page) return Observable.just(events);
-            return loadPage(service, response.getNext(), events, ids).onErrorReturnItem(events);
-        });
+    @NonNull private static Observable<List<Event>> loadPage(@NonNull Function<Integer, Observable<Pageable<Event>>> service, int page) {
+        return Observable.defer(() -> service.apply(page))
+                .map(response -> response.getItems() != null ? response.getItems() : Collections.<Event>emptyList())
+                .subscribeOn(Schedulers.io());
     }
 
     @NonNull private static Observable<Set<String>> loadFollowing(@NonNull UserRestService service, @NonNull String login, int page,

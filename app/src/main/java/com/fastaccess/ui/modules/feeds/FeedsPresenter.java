@@ -52,6 +52,7 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
     private ArrayList<Event> eventsModels = new ArrayList<>();
     private int page;
     private int previousTotal;
+    private boolean isLoaded;
     /**
      * Shared by all feeds, to load the details only once and not too many at a time.
      */
@@ -67,6 +68,7 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
         isOrg = argument.getBoolean(BundleConstant.EXTRA_TWO);
         if (eventsModels.isEmpty()) {
             onCallApi(1);
+            if (user == null) showSavedEvents();
         }
     }
 
@@ -94,10 +96,20 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
             for (Event event : events) {
                 if (EventDetailsLoader.isMissingDetails(event)) DETAILS_LOADER.fillFromCache(event);
             }
-            manageDisposable(Event.save(events, user));
+            if (user == null) manageDisposable(Event.save(events));
+            isLoaded = true;
             sendToView(view -> view.onNotifyAdapter(events, 1));
         });
         return true;
+    }
+
+    private void showSavedEvents() {
+        Login login = Login.getUser();
+        if (login == null) return;
+        manageDisposable(Event.getEvents(login.getLogin())
+                .subscribe(events -> sendToView(view -> {
+                    if (!isLoaded && eventsModels.isEmpty() && !events.isEmpty()) view.onShowSavedEvents(events);
+                }), Throwable::printStackTrace));
     }
 
     @Override public void onEventShown(@NonNull Event event) {
