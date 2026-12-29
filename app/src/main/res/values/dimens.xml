@@ -18,6 +18,7 @@
     <dimen name="icon_size">24dp</dimen>
     <dimen name="bottom_navigation_height">64dp</dimen>
     <dimen name="navigation_rail_width">96dp</dimen>
+    <dimen name="navigation_rail_inset">0dp</dimen> <!-- 0 when the navigation is at the bottom -->
     <dimen name="divider_height">1px</dimen>
     <dimen name="avatar_margin">16dp</dimen>
     <dimen name="avatar_margin_end">16dp</dimen>

@@ -1,4 +1,5 @@
 <resources>
     <dimen name="layout_margin">46dp</dimen>
+    <dimen name="navigation_rail_inset">@dimen/navigation_rail_width</dimen>
 </resources>
 

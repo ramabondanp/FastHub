@@ -220,6 +220,12 @@
         <item name="android:windowBackground">@drawable/dialog_background</item>
     </style>
 
+    <!-- Lets the content of a dialog, with its toolbar, blend into the dialog. -->
+    <style name="ThemeOverlay.DialogContent" parent="">
+        <item name="colorSurface">?colorSurfaceContainerHigh</item>
+        <item name="android:windowBackground">?colorSurfaceContainerHigh</item>
+    </style>
+
     <style name="AppTheme.AboutActivity.Light" parent="ThemeLight">
         <item name="mal_lightActionBar">true</item>
         <item name="mal_popupOverlay">@style/Theme.Mal.Light.PopupOverlay</item>

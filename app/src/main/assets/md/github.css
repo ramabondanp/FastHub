@@ -635,3 +635,8 @@ kbd {
 .review-comment-contents .markdown-body .task-list-item.hovered {
     border-left-color: #ededed
 }
+
+/* GitHub places the link next to the heading, to show it below the pointer. */
+.markdown-heading .anchor {
+    display: none
+}

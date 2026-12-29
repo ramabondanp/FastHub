@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <HorizontalScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_gravity="center_horizontal"
-    android:gravity="center_horizontal"
-    android:orientation="horizontal"
+    android:clipToPadding="false"
     android:paddingBottom="@dimen/spacing_normal"
-    android:paddingTop="@dimen/spacing_normal"
-    tools:showIn="@layout/repo_pager_activity">
+    android:paddingEnd="@dimen/spacing_normal"
+    android:paddingStart="@dimen/spacing_xs_large"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -17,162 +15,117 @@
         android:orientation="horizontal">
 
         <LinearLayout
-            android:id="@+id/watchRepoLayout"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/spacing_normal"
-            android:background="?selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <com.fastaccess.ui.widgets.ForegroundImageView
-                android:id="@+id/watchRepoImage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_micro"
-                android:src="@drawable/ic_eye"/>
-
-            <com.fastaccess.ui.widgets.FontTextView
-                android:id="@+id/watchRepo"
-                style="@style/TextAppearance.AppCompat.Small"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                tools:text="180"/>
-
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/starRepoLayout"
+            style="@style/RepoAction"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/spacing_normal"
-            android:background="?selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_height="36dp">
 
             <com.fastaccess.ui.widgets.ForegroundImageView
                 android:id="@+id/starRepoImage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_micro"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_star"/>
 
             <com.fastaccess.ui.widgets.FontTextView
                 android:id="@+id/starRepo"
-                style="@style/TextAppearance.AppCompat.Small"
+                style="@style/RepoActionText"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                tools:text="1648"/>
-
+                android:layout_height="wrap_content"/>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/forkRepoLayout"
+            style="@style/RepoAction"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_height="36dp">
 
             <com.fastaccess.ui.widgets.ForegroundImageView
                 android:id="@+id/forkRepoImage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_micro"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_fork"/>
 
             <com.fastaccess.ui.widgets.FontTextView
                 android:id="@+id/forkRepo"
-                style="@style/TextAppearance.AppCompat.Small"
+                style="@style/RepoActionText"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                tools:text="197"/>
-
+                android:layout_height="wrap_content"/>
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/wikiLayout"
+            android:id="@+id/watchRepoLayout"
+            style="@style/RepoAction"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_normal"
-            android:background="?selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone">
+            android:layout_height="36dp">
 
             <com.fastaccess.ui.widgets.ForegroundImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_micro"
-                android:src="@drawable/ic_book"/>
+                android:id="@+id/watchRepoImage"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_eye"/>
 
             <com.fastaccess.ui.widgets.FontTextView
-                style="@style/TextAppearance.AppCompat.Small"
+                android:id="@+id/watchRepo"
+                style="@style/RepoActionText"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:maxLength="6"
-                android:maxLines="1"
-                android:text="@string/gollum"/>
-
+                android:layout_height="wrap_content"/>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/pinLayout"
+            style="@style/RepoAction"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_normal"
-            android:background="?selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_height="36dp">
 
             <com.fastaccess.ui.widgets.ForegroundImageView
                 android:id="@+id/pinImage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_micro"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_pin"/>
 
             <com.fastaccess.ui.widgets.FontTextView
                 android:id="@+id/pinText"
-                tools:text="@string/pin"
-                style="@style/TextAppearance.AppCompat.Small"
+                style="@style/RepoActionText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wikiLayout"
+            style="@style/RepoAction"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:visibility="gone">
+
+            <com.fastaccess.ui.widgets.ForegroundImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_book"/>
+
+            <com.fastaccess.ui.widgets.FontTextView
+                style="@style/RepoActionText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center"/>
-
+                android:text="@string/gollum"/>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/licenseLayout"
+            style="@style/RepoAction"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:layout_marginStart="@dimen/spacing_normal"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:layout_height="36dp"
+            android:visibility="gone">
 
             <com.fastaccess.ui.widgets.ForegroundImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_micro"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_license"/>
 
             <com.fastaccess.ui.widgets.FontTextView
                 android:id="@+id/license"
-                style="@style/TextAppearance.AppCompat.Small"
+                style="@style/RepoActionText"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:maxLength="6"
-                android:maxLines="1"
-                tools:text="GPL-3."/>
-
+                android:layout_height="wrap_content"/>
         </LinearLayout>
     </LinearLayout>
 </HorizontalScrollView>

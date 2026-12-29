@@ -8,4 +8,40 @@
         <item name="behavior_peekHeight">220dp</item>
     </style>
 
+    <style name="RepoAction">
+        <item name="android:layout_marginEnd">@dimen/spacing_normal</item>
+        <item name="android:background">@drawable/pill_background</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="RepoActionText" parent="TextAppearance.AppCompat.Small">
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <style name="SectionTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/layout_margin</item>
+        <item name="android:layout_marginEnd">@dimen/layout_margin</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">@dimen/spacing_normal</item>
+        <item name="android:textAppearance">?textAppearanceTitleMedium</item>
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <style name="ProfileDetail" parent="Base.TextAppearance.AppCompat.Subhead">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">@dimen/spacing_xs_large</item>
+        <item name="android:gravity">center|start</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="drawableColor">?colorOnSurfaceVariant</item>
+    </style>
+
 </resources>

@@ -14,9 +14,8 @@
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_margin="@dimen/layout_margin"
             app:cardBackgroundColor="?card_background"
-            app:cardCornerRadius="0dp"
-            app:cardUseCompatPadding="true"
             app:contentPaddingBottom="@dimen/spacing_xs_large"
             app:contentPaddingLeft="@dimen/spacing_normal"
             app:contentPaddingRight="@dimen/spacing_xs_large"
@@ -68,75 +67,41 @@
 
                 <com.fastaccess.ui.widgets.FontTextView
                     android:id="@+id/location"
-                    style="@style/Base.TextAppearance.AppCompat.Subhead"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/ProfileDetail"
                     android:autoLink="map"
-                    android:drawablePadding="@dimen/spacing_xs_large"
                     android:drawableStart="@drawable/ic_location"
-                    android:gravity="center|start"
-                    android:paddingBottom="@dimen/spacing_xs_large"
-                    android:paddingTop="@dimen/spacing_xs_large"
                     android:visibility="gone"
                     tools:text="Cum classis nocere"/>
 
 
                 <com.fastaccess.ui.widgets.FontTextView
                     android:id="@+id/email"
-                    style="@style/Base.TextAppearance.AppCompat.Subhead"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/ProfileDetail"
                     android:autoLink="email"
-                    android:background="@drawable/top_border"
-                    android:drawablePadding="@dimen/spacing_xs_large"
                     android:drawableStart="@drawable/ic_email"
-                    android:gravity="center|start"
-                    android:paddingBottom="@dimen/spacing_xs_large"
-                    android:paddingTop="@dimen/spacing_xs_large"
                     android:visibility="gone"
                     tools:text="Cum classis nocere"/>
 
                 <com.fastaccess.ui.widgets.FontTextView
                     android:id="@+id/link"
-                    style="@style/Base.TextAppearance.AppCompat.Subhead"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/ProfileDetail"
                     android:autoLink="web"
-                    android:background="@drawable/top_border"
-                    android:drawablePadding="@dimen/spacing_xs_large"
                     android:drawableStart="@drawable/ic_insert_link"
-                    android:gravity="center|start"
-                    android:paddingBottom="@dimen/spacing_xs_large"
-                    android:paddingTop="@dimen/spacing_xs_large"
                     android:visibility="gone"
                     tools:text="Cum classis nocere"/>
 
 
                 <com.fastaccess.ui.widgets.FontTextView
                     android:id="@+id/joined"
-                    style="@style/Base.TextAppearance.AppCompat.Subhead"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/top_border"
-                    android:drawablePadding="@dimen/spacing_xs_large"
+                    style="@style/ProfileDetail"
                     android:drawableStart="@drawable/ic_time"
-                    android:gravity="center|start"
-                    android:paddingBottom="@dimen/spacing_xs_large"
-                    android:paddingTop="@dimen/spacing_xs_large"
                     android:visibility="gone"
                     tools:text="Cum classis nocere"/>
 
                 <com.fastaccess.ui.widgets.FontTextView
                     android:id="@+id/projects"
-                    style="@style/Base.TextAppearance.AppCompat.Subhead"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/top_border"
-                    android:drawablePadding="@dimen/spacing_xs_large"
+                    style="@style/ProfileDetail"
                     android:drawableStart="@drawable/ic_project"
-                    android:gravity="center|start"
-                    android:paddingBottom="@dimen/spacing_xs_large"
-                    android:paddingTop="@dimen/spacing_xs_large"
                     android:text="@string/projects"
                     android:textColor="?colorAccent"
                     android:visibility="gone"

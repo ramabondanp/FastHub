@@ -96,7 +96,7 @@ public abstract class BaseDialogFragment<V extends BaseMvp.FAView, P extends Bas
     @SuppressLint("RestrictedApi") @Nullable @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         if (fragmentLayout() != 0) {
-            final Context contextThemeWrapper = new ContextThemeWrapper(getContext(), requireContext().getTheme());
+            final Context contextThemeWrapper = new ContextThemeWrapper(getContext(), R.style.ThemeOverlay_DialogContent);
             LayoutInflater themeAwareInflater = inflater.cloneInContext(contextThemeWrapper);
             View view = themeAwareInflater.inflate(fragmentLayout(), container, false);
             unbinder = ButterKnife.bind(this, view);
