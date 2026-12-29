@@ -13,18 +13,20 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import io.reactivex.Observable;
 
 import static org.junit.Assert.assertEquals;
 
-public class ReceivedEventsLoaderTest {
+public class EventsLoaderTest {
 
     private final List<List<User>> following = new ArrayList<>();
     private final List<List<Event>> events = new ArrayList<>();
     private final List<Integer> requestedPages = new ArrayList<>();
     private boolean followingFails;
+    private static long nextId = 1;
 
     private final UserRestService service = (UserRestService) Proxy.newProxyInstance(getClass().getClassLoader(),
             new Class[]{UserRestService.class}, (proxy, method, args) -> {
@@ -33,9 +35,10 @@ public class ReceivedEventsLoaderTest {
                     return followingFails ? Observable.error(new IOException()) : Observable.just(page(following, page));
                 }
                 requestedPages.add(page);
+                if (events.get(page - 1) == null) return Observable.error(new IOException());
                 return Observable.just(page(events, page));
             });
-    private final ReceivedEventsLoader loader = new ReceivedEventsLoader();
+    private final EventsLoader loader = new EventsLoader();
 
     @Test public void leavesOutStarsAndForksOfOthers() {
         following.add(Collections.singletonList(user("friend")));
@@ -44,41 +47,58 @@ public class ReceivedEventsLoaderTest {
                 own = event(EventsType.WatchEvent, "me"), push = event(EventsType.PushEvent, "stranger");
         events.add(Arrays.asList(star, event(EventsType.WatchEvent, "stranger"), fork, event(EventsType.ForkEvent, "stranger"), own, push));
 
-        assertSameEvents(Arrays.asList(star, fork, own, push), load(1).getItems());
+        assertSameEvents(Arrays.asList(star, fork, own, push), load());
     }
 
     @Test public void showsEverythingWhenFollowingIsUnknown() {
         followingFails = true;
         events.add(events(EventsType.WatchEvent, "stranger", 5));
 
-        assertEquals(5, load(1).getItems().size());
+        assertEquals(5, load().size());
     }
 
-    @Test public void goesOnUntilThereAreEnoughEvents() {
+    @Test public void sortsAllPagesTogether() {
         following.add(Collections.emptyList());
-        events.add(events(EventsType.WatchEvent, "stranger", 100));
-        events.add(events(EventsType.PushEvent, "stranger", ReceivedEventsLoader.MIN_EVENTS));
-        events.add(events(EventsType.PushEvent, "stranger", 1));
+        Event first = event(EventsType.PushEvent, "a"), second = event(EventsType.PushEvent, "b"),
+                third = event(EventsType.PushEvent, "c"), fourth = event(EventsType.PushEvent, "d");
+        first.setCreatedAt(new Date(4000));
+        second.setCreatedAt(new Date(3000));
+        third.setCreatedAt(new Date(2000));
+        fourth.setCreatedAt(new Date(1000));
+        events.add(Arrays.asList(first, fourth));
+        events.add(Arrays.asList(fourth, second)); // moved to the next page meanwhile
+        events.add(Collections.singletonList(third));
 
-        assertEquals(ReceivedEventsLoader.MIN_EVENTS, load(1).getItems().size());
-        assertEquals(2, loader.getLoadedPage());
-        assertEquals(1, load(3).getItems().size());
+        assertSameEvents(Arrays.asList(first, second, third, fourth), load());
         assertEquals(Arrays.asList(1, 2, 3), requestedPages);
     }
 
-    @Test public void stopsAtTheLastPage() {
+    @Test public void keepsLoadedEventsWhenALaterPageFails() {
         following.add(Collections.emptyList());
-        events.add(events(EventsType.WatchEvent, "stranger", 100));
-        events.add(events(EventsType.ForkEvent, "stranger", 100));
+        events.add(events(EventsType.PushEvent, "stranger", 5));
+        events.add(null);
 
-        Pageable<Event> response = load(1);
-        assertEquals(0, response.getItems().size());
-        assertEquals(0, response.getLast());
-        assertEquals(Arrays.asList(1, 2), requestedPages);
+        assertEquals(5, load().size());
     }
 
-    private Pageable<Event> load(int page) {
-        return loader.load(service, "Me", page).blockingFirst();
+    @Test public void sortsNewestFirstAndUndatedLast() {
+        Event old = dated(new Date(1000)), undated = dated(null), recent = dated(new Date(3000)), middle = dated(new Date(2000));
+        List<Event> events = new ArrayList<>(Arrays.asList(old, undated, recent, middle));
+        EventsLoader.sortByDate(events);
+        assertEquals(new Date(3000), events.get(0).getCreatedAt());
+        assertEquals(new Date(2000), events.get(1).getCreatedAt());
+        assertEquals(new Date(1000), events.get(2).getCreatedAt());
+        assertEquals(null, events.get(3).getCreatedAt());
+    }
+
+    private static Event dated(Date date) {
+        Event event = event(EventsType.PushEvent, "a");
+        event.setCreatedAt(date);
+        return event;
+    }
+
+    private List<Event> load() {
+        return loader.loadReceived(service, "Me").blockingFirst();
     }
 
     private static void assertSameEvents(List<Event> expected, List<Event> actual) {
@@ -110,6 +130,7 @@ public class ReceivedEventsLoaderTest {
 
     private static Event event(EventsType type, String login) {
         Event event = new Event();
+        event.setId(nextId++);
         event.setType(type);
         event.setActor(user(login));
         return event;

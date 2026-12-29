@@ -10,13 +10,14 @@ import android.view.View;
 import com.annimon.stream.Collectors;
 import com.annimon.stream.Stream;
 import com.fastaccess.data.dao.NameParser;
-import com.fastaccess.data.dao.Pageable;
 import com.fastaccess.data.dao.PayloadModel;
 import com.fastaccess.data.dao.SimpleUrlsModel;
 import com.fastaccess.data.dao.model.Event;
 import com.fastaccess.data.dao.model.Login;
 import com.fastaccess.data.dao.model.Repo;
 import com.fastaccess.data.dao.types.EventsType;
+import com.fastaccess.data.service.OrganizationService;
+import com.fastaccess.data.service.UserRestService;
 import com.fastaccess.helper.BundleConstant;
 import com.fastaccess.helper.InputHelper;
 import com.fastaccess.helper.Logger;
@@ -32,7 +33,6 @@ import com.fastaccess.ui.modules.repos.code.releases.ReleasesListActivity;
 import com.fastaccess.ui.modules.repos.wiki.WikiActivity;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import io.reactivex.Observable;
@@ -45,8 +45,7 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
     private ArrayList<Event> eventsModels = new ArrayList<>();
     private int page;
     private int previousTotal;
-    private int lastPage = Integer.MAX_VALUE;
-    private final ReceivedEventsLoader receivedEventsLoader = new ReceivedEventsLoader();
+    private final EventsLoader eventsLoader = new EventsLoader();
     @com.evernote.android.state.State String user;
     @com.evernote.android.state.State boolean isOrg;
 
@@ -59,57 +58,30 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
     }
 
     @Override public boolean onCallApi(int page) {
-        if (page == 1) {
-            lastPage = Integer.MAX_VALUE;
-            sendToView(view -> view.getLoadMore().reset());
-        }
-        if (page > lastPage || lastPage == 0) {
-            sendToView(FeedsMvp.View::hideProgress);
-            return false;
-        }
+        if (page > 1) return false; // the loader goes through all pages
+        sendToView(view -> view.getLoadMore().reset());
         setCurrentPage(page);
         Login login = Login.getUser();
         if (login == null) return false;// I can't understand how this could possibly be reached lol.
-        Observable<Pageable<Event>> observable;
+        Observable<List<Event>> observable;
         Logger.e(isOrg);
         if (user != null) {
             if (isOrg) {
-                observable = RestProvider.getOrgService(isEnterprise()).getReceivedEvents(login.getLogin(), user, page);
+                OrganizationService service = RestProvider.getOrgService(isEnterprise());
+                observable = eventsLoader.load(number -> service.getReceivedEvents(login.getLogin(), user, number));
             } else {
-                observable = RestProvider.getUserService(login.getLogin().equalsIgnoreCase(user)
-                                                         ? PrefGetter.isEnterprise() : isEnterprise()).getUserEvents(user, page);
+                UserRestService service = RestProvider.getUserService(login.getLogin().equalsIgnoreCase(user)
+                                                                      ? PrefGetter.isEnterprise() : isEnterprise());
+                observable = eventsLoader.load(number -> service.getUserEvents(user, number));
             }
         } else {
-            observable = receivedEventsLoader.load(RestProvider.getUserService(PrefGetter.isEnterprise()), login.getLogin(), page);
+            observable = eventsLoader.loadReceived(RestProvider.getUserService(PrefGetter.isEnterprise()), login.getLogin());
         }
-        makeRestCall(observable, response -> {
-            lastPage = response.getLast();
-            sortByDate(response.getItems());
-            if (getCurrentPage() == 1) {
-                manageDisposable(Event.save(response.getItems(), user));
-            }
-            if (user == null && receivedEventsLoader.getLoadedPage() > page) {
-                int loadedPage = receivedEventsLoader.getLoadedPage();
-                setCurrentPage(loadedPage);
-                // The scroll listener counts from zero.
-                sendToView(view -> view.getLoadMore().initialize(loadedPage - 1, page == 1 ? 0 : getPreviousTotal()));
-            }
-            sendToView(view -> view.onNotifyAdapter(response.getItems(), page));
+        makeRestCall(observable, events -> {
+            manageDisposable(Event.save(events, user));
+            sendToView(view -> view.onNotifyAdapter(events, 1));
         });
         return true;
-    }
-
-    /**
-     * GitHub does not return events in chronological order and has no option to sort them.
-     */
-    static void sortByDate(@Nullable List<Event> events) {
-        if (events == null) return;
-        Collections.sort(events, (a, b) -> {
-            if (a.getCreatedAt() == null || b.getCreatedAt() == null) {
-                return Boolean.compare(a.getCreatedAt() == null, b.getCreatedAt() == null);
-            }
-            return b.getCreatedAt().compareTo(a.getCreatedAt());
-        });
     }
 
     @Override public int getCurrentPage() {
