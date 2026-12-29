@@ -140,8 +140,9 @@ public abstract class BaseRecyclerAdapter<M, VH extends BaseViewHolder,
 
     @SuppressWarnings("WeakerAccess") public void addItems(@NonNull List<M> items) {
         removeProgress();
+        int start = getItemCount();
         data.addAll(items);
-        notifyItemRangeInserted(getItemCount(), (getItemCount() + items.size()) - 1);
+        notifyItemRangeInserted(start, items.size());
     }
 
     @SuppressWarnings("WeakerAccess") public void removeItem(int position) {

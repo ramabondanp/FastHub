@@ -46,6 +46,7 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
     private int page;
     private int previousTotal;
     private int lastPage = Integer.MAX_VALUE;
+    private final ReceivedEventsLoader receivedEventsLoader = new ReceivedEventsLoader();
     @com.evernote.android.state.State String user;
     @com.evernote.android.state.State boolean isOrg;
 
@@ -79,13 +80,19 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
                                                          ? PrefGetter.isEnterprise() : isEnterprise()).getUserEvents(user, page);
             }
         } else {
-            observable = RestProvider.getUserService(PrefGetter.isEnterprise()).getReceivedEvents(login.getLogin(), page);
+            observable = receivedEventsLoader.load(RestProvider.getUserService(PrefGetter.isEnterprise()), login.getLogin(), page);
         }
         makeRestCall(observable, response -> {
             lastPage = response.getLast();
             sortByDate(response.getItems());
             if (getCurrentPage() == 1) {
                 manageDisposable(Event.save(response.getItems(), user));
+            }
+            if (user == null && receivedEventsLoader.getLoadedPage() > page) {
+                int loadedPage = receivedEventsLoader.getLoadedPage();
+                setCurrentPage(loadedPage);
+                // The scroll listener counts from zero.
+                sendToView(view -> view.getLoadMore().initialize(loadedPage - 1, page == 1 ? 0 : getPreviousTotal()));
             }
             sendToView(view -> view.onNotifyAdapter(response.getItems(), page));
         });

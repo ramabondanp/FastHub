@@ -54,6 +54,9 @@ public interface UserRestService {
     @GET("users/{username}/following")
     Observable<Pageable<User>> getFollowing(@Path("username") @NonNull String username, @Query("page") int page);
 
+    @GET("users/{username}/following")
+    Observable<Pageable<User>> getFollowing(@Path("username") @NonNull String username, @Query("page") int page, @Query("per_page") int perPage);
+
     @GET("users/{username}/followers")
     Observable<Pageable<User>> getFollowers(@Path("username") @NonNull String username, @Query("page") int page);
 

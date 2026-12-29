@@ -30,6 +30,7 @@ import com.fastaccess.ui.widgets.recyclerview.DynamicRecyclerView;
 import com.fastaccess.ui.widgets.recyclerview.scroll.RecyclerViewFastScroller;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import butterknife.BindView;
@@ -93,7 +94,11 @@ public class FeedsFragment extends BaseFragment<FeedsMvp.View, FeedsPresenter> i
     @Override public void onNotifyAdapter(@Nullable List<Event> items, int page) {
         hideProgress();
         if (items == null || items.isEmpty()) {
-            adapter.clear();
+            if (page <= 1) {
+                adapter.clear();
+            } else {
+                adapter.addItems(Collections.emptyList()); // removes the progress row
+            }
             return;
         }
         if (page <= 1) {
