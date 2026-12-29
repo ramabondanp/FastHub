@@ -5,10 +5,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/material_indigo_700"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    app:statusBarBackground="@color/material_indigo_900"
     tools:context=".ui.modules.login.LoginActivity"
     tools:ignore="Overdraw">
 
@@ -23,8 +21,7 @@
             android:layout_gravity="center"
             android:layout_margin="@dimen/spacing_s_large"
             android:minHeight="350dp"
-            android:minWidth="250dp"
-            app:cardElevation="@dimen/spacing_normal">
+            android:minWidth="250dp">
 
             <LinearLayout
                 android:id="@+id/loginForm"
@@ -35,11 +32,11 @@
 
                 <com.fastaccess.ui.widgets.FontTextView
                     android:id="@+id/mainCard"
-                    style="@style/TextAppearance.AppCompat.Title.Inverse"
+                    android:textAppearance="?textAppearanceTitleLarge"
+                        android:textColor="?colorOnSurface"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:background="?colorAccent"
                     android:gravity="center"
                     android:paddingBottom="@dimen/spacing_large"
                     android:paddingEnd="@dimen/spacing_xs_large"
@@ -105,7 +102,7 @@
                             android:layout_gravity="center"
                             android:layout_margin="@dimen/fab_margin"
                             android:src="@drawable/ic_send"
-                            android:tint="@color/white"
+                            app:tint="?colorOnPrimaryContainer"
                             app:fabSize="normal"/>
 
                         <ProgressBar

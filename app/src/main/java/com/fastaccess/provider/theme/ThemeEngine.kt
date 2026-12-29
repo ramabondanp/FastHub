@@ -14,8 +14,6 @@ import com.fastaccess.R
 import com.fastaccess.helper.PrefGetter
 import com.fastaccess.helper.ViewHelper
 import com.fastaccess.ui.base.BaseActivity
-import com.fastaccess.ui.modules.login.LoginActivity
-import com.fastaccess.ui.modules.login.chooser.LoginChooserActivity
 import com.fastaccess.ui.modules.main.donation.DonateActivity
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
@@ -138,6 +136,5 @@ object ThemeEngine {
                 BitmapFactory.decodeResource(activity.resources, R.mipmap.ic_launcher), ViewHelper.getSurfaceColor(activity)))
     }
 
-    private fun hasTheme(activity: BaseActivity<*, *>) = (activity is LoginChooserActivity || activity is LoginActivity ||
-            activity is DonateActivity)
+    private fun hasTheme(activity: BaseActivity<*, *>) = activity is DonateActivity
 }

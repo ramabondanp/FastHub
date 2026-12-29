@@ -6,10 +6,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/material_indigo_700"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    app:statusBarBackground="@color/material_indigo_900"
     tools:context=".ui.modules.login.LoginActivity"
     tools:ignore="Overdraw">
 
@@ -31,8 +29,7 @@
                 android:layout_marginEnd="@dimen/spacing_s_large"
                 android:layout_marginStart="@dimen/spacing_s_large"
                 android:minWidth="250dp"
-                android:visibility="gone"
-                app:cardElevation="@dimen/spacing_normal">
+                android:visibility="gone">
 
 
                 <LinearLayout
@@ -58,7 +55,7 @@
                             android:paddingEnd="@dimen/spacing_xs_large"
                             android:paddingStart="@dimen/spacing_xs_large"
                             android:text="@string/choose_account"
-                            android:textColor="@color/search_tab_highlighter"/>
+                            android:textColor="?colorOnSurface"/>
 
                         <com.fastaccess.ui.widgets.ForegroundImageView
                             android:id="@+id/toggleImage"
@@ -67,7 +64,7 @@
                             android:layout_marginEnd="@dimen/spacing_normal"
                             android:layout_marginStart="@dimen/spacing_normal"
                             android:src="@drawable/ic_arrow_drop_down"
-                            android:tint="@color/black"/>
+                            android:tint="?colorOnSurfaceVariant"/>
                     </LinearLayout>
 
                     <com.fastaccess.ui.widgets.recyclerview.DynamicRecyclerView
@@ -91,8 +88,7 @@
                 android:layout_marginEnd="@dimen/spacing_s_large"
                 android:layout_marginStart="@dimen/spacing_s_large"
                 android:minHeight="350dp"
-                android:minWidth="250dp"
-                app:cardElevation="@dimen/spacing_normal">
+                android:minWidth="250dp">
 
                 <LinearLayout
                     android:id="@+id/loginForm"
@@ -103,7 +99,6 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="?colorAccent"
                         android:orientation="vertical"
                         android:paddingBottom="@dimen/spacing_xs_large"
                         android:paddingEnd="@dimen/spacing_xs_large"
@@ -112,7 +107,8 @@
 
                         <com.fastaccess.ui.widgets.FontTextView
                             android:id="@+id/mainCard"
-                            style="@style/TextAppearance.AppCompat.Title.Inverse"
+                            android:textAppearance="?textAppearanceTitleLarge"
+                        android:textColor="?colorOnSurface"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
@@ -126,7 +122,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="@string/choose_your_login_type"
-                            android:textColor="@color/material_blue_accent_100"/>
+                            android:textColor="?colorOnSurfaceVariant"/>
                     </LinearLayout>
 
                     <LinearLayout
@@ -146,38 +142,31 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal">
 
-                            <com.fastaccess.ui.widgets.FontTextView
+                            <com.fastaccess.ui.widgets.FontButton
                                 android:id="@+id/accessToken"
-                                style="@style/TextAppearance.AppCompat.Medium"
+                                style="@style/Widget.Material3.Button.TonalButton"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/spacing_micro"
                                 android:layout_weight="1"
-                                android:background="?selectableItemBackground"
-                                android:gravity="center"
-                                android:paddingBottom="@dimen/spacing_xs_large"
-                                android:paddingTop="@dimen/spacing_xs_large"
-                                android:text="@string/access_token"
-                                android:textColor="@color/material_pink_700"/>
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:paddingEnd="@dimen/spacing_normal"
+                                android:paddingStart="@dimen/spacing_normal"
+                                android:text="@string/access_token"/>
 
-                            <View
-                                android:layout_width="0.5dp"
-                                android:layout_height="match_parent"
-                                android:layout_marginBottom="@dimen/spacing_normal"
-                                android:layout_marginTop="@dimen/spacing_normal"
-                                android:background="@drawable/left_border"/>
-
-                            <com.fastaccess.ui.widgets.FontTextView
+                            <com.fastaccess.ui.widgets.FontButton
                                 android:id="@+id/enterprise"
-                                style="@style/TextAppearance.AppCompat.Medium"
+                                style="@style/Widget.Material3.Button.TonalButton"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_micro"
                                 android:layout_weight="1"
-                                android:background="?selectableItemBackground"
-                                android:gravity="center"
-                                android:paddingBottom="@dimen/spacing_xs_large"
-                                android:paddingTop="@dimen/spacing_xs_large"
-                                android:text="@string/enterprise"
-                                android:textColor="@color/material_purple_700"/>
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:paddingEnd="@dimen/spacing_normal"
+                                android:paddingStart="@dimen/spacing_normal"
+                                android:text="@string/enterprise"/>
                         </LinearLayout>
 
                         <com.fastaccess.ui.widgets.FontTextView
@@ -221,13 +210,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@color/material_grey_200">
+        android:background="?colorSurfaceContainer">
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:alpha="0.5"
-            android:background="@color/material_light_white"/>
+            android:background="?dividerColor"/>
 
         <com.fastaccess.ui.widgets.FontTextView
             android:id="@+id/language_selector_clicker"

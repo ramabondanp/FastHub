@@ -131,7 +131,6 @@ public class LoginActivity extends BaseActivity<LoginMvp.View, LoginPresenter> i
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
-        setTheme(R.style.LoginTheme);
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) {
             if (getIntent() != null && getIntent().getExtras() != null) {
