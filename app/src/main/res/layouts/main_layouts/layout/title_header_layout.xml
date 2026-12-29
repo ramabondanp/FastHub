@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?colorSurface"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:minHeight="?actionBarSize"
     android:orientation="vertical"
     android:paddingBottom="@dimen/spacing_normal"
-    android:paddingTop="@dimen/spacing_normal"
-    app:layout_scrollFlags="scroll|enterAlways"
     tools:ignore="RtlSymmetry"
-    tools:showIn="@layout/header_title_with_toolbar">
+    tools:showIn="@layout/issue_pager_activity">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -50,7 +46,7 @@
 
                     <com.fastaccess.ui.widgets.FontTextView
                         android:id="@+id/headerTitle"
-                        style="@style/TextAppearance.AppCompat.Subhead"
+                        android:textAppearance="?textAppearanceTitleMedium"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top"
@@ -62,18 +58,6 @@
 
                 </LinearLayout>
 
-                <com.fastaccess.ui.widgets.ForegroundImageView
-                    android:id="@+id/tagsIcon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="top"
-                    android:layout_marginEnd="@dimen/spacing_normal"
-                    android:background="?selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/tags"
-                    android:padding="@dimen/spacing_micro"
-                    android:src="@drawable/ic_label"
-                    android:visibility="gone"
-                    tools:visibility="visible"/>
 
                 <com.fastaccess.ui.widgets.ForegroundImageView
                     android:id="@+id/detailsIcon"
@@ -126,15 +110,5 @@
         </LinearLayout>
     </LinearLayout>
 
-    <com.fastaccess.ui.widgets.recyclerview.DynamicRecyclerView
-        android:id="@+id/topicsList"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/avatar_margin_end"
-        android:layout_marginStart="@dimen/avatar_margin"
-        android:layout_marginTop="@dimen/spacing_normal"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        app:layoutManager="@string/linear_layout_manager"/>
 
 </LinearLayout>

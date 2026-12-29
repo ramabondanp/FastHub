@@ -8,11 +8,11 @@
     <com.fastaccess.ui.widgets.ForegroundRelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/grid_spacing"
+        android:layout_marginStart="@dimen/spacing_normal"
         android:layout_marginTop="@dimen/grid_spacing"
-        android:layout_marginEnd="@dimen/grid_spacing"
+        android:layout_marginEnd="@dimen/spacing_normal"
         android:layout_marginBottom="@dimen/spacing_normal"
-        android:background="?card_background"
+        android:background="@drawable/card_background"
         android:paddingTop="@dimen/spacing_normal"
         android:paddingBottom="@dimen/spacing_normal"
         tools:ignore="RtlSymmetry">
@@ -236,13 +236,10 @@
         android:id="@+id/labelsHolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/grid_spacing"
+        android:layout_marginStart="@dimen/spacing_xs_large"
         android:layout_marginTop="@dimen/spacing_normal"
-        android:layout_marginEnd="@dimen/grid_spacing"
+        android:layout_marginEnd="@dimen/spacing_xs_large"
         android:layout_marginBottom="@dimen/spacing_normal"
-        android:background="?card_background"
-        android:paddingTop="@dimen/spacing_normal"
-        android:paddingBottom="@dimen/spacing_normal"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -251,7 +248,7 @@
             style="@style/TextAppearance.AppCompat.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center" />
+            android:gravity="start" />
     </LinearLayout>
 
 </LinearLayout>

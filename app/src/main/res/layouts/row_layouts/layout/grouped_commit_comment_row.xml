@@ -6,10 +6,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_micro"
-    android:layout_marginEnd="@dimen/grid_spacing"
-    android:layout_marginStart="@dimen/grid_spacing"
+    android:layout_marginEnd="@dimen/spacing_normal"
+    android:layout_marginStart="@dimen/spacing_normal"
     android:layout_marginTop="@dimen/spacing_micro"
-    android:background="?card_background"
+    android:background="@drawable/card_background"
     tools:ignore="RtlSymmetry">
 
     <LinearLayout
@@ -22,7 +22,6 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?colorSurface"
             android:orientation="horizontal"
             android:paddingBottom="@dimen/spacing_normal"
             android:paddingEnd="@dimen/spacing_normal"

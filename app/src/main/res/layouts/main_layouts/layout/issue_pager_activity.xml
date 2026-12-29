@@ -28,37 +28,44 @@
                 android:layout_height="wrap_content"
                 android:theme="?android:toolbarStyle">
 
-                <include layout="@layout/title_header_layout"/>
-
-                <androidx.appcompat.widget.Toolbar
-                    android:id="@+id/toolbar"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="?actionBarSize"
-                    android:background="?colorSurface">
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:layout_scrollFlags="scroll|enterAlways">
 
-                    <com.fastaccess.ui.widgets.ForegroundImageView
-                        android:id="@+id/startGist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center|end"
-                        android:background="?selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/star"
-                        android:padding="@dimen/spacing_micro"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/ic_star"/>
+                    <androidx.appcompat.widget.Toolbar
+                        android:id="@+id/toolbar"
+                        android:layout_width="match_parent"
+                        android:layout_height="?actionBarSize"
+                        android:background="?colorSurface">
 
-                    <com.fastaccess.ui.widgets.ForegroundImageView
-                        android:id="@+id/forkGist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center|end"
-                        android:layout_marginEnd="@dimen/spacing_micro"
-                        android:background="?selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/fork"
-                        android:padding="@dimen/spacing_micro"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/ic_fork"/>
-                </androidx.appcompat.widget.Toolbar>
+                        <com.fastaccess.ui.widgets.ForegroundImageView
+                            android:id="@+id/startGist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center|end"
+                            android:background="?selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/star"
+                            android:padding="@dimen/spacing_micro"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_star"/>
+
+                        <com.fastaccess.ui.widgets.ForegroundImageView
+                            android:id="@+id/forkGist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center|end"
+                            android:layout_marginEnd="@dimen/spacing_micro"
+                            android:background="?selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/fork"
+                            android:padding="@dimen/spacing_micro"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_fork"/>
+                    </androidx.appcompat.widget.Toolbar>
+
+                    <include layout="@layout/title_header_layout"/>
+                </LinearLayout>
 
                 <com.google.android.material.tabs.TabLayout
                     android:id="@+id/tabs"

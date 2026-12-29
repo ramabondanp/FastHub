@@ -4,8 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/grid_spacing"
-    android:background="?card_background"
+    android:layout_marginBottom="@dimen/spacing_micro"
+    android:layout_marginEnd="@dimen/spacing_normal"
+    android:layout_marginStart="@dimen/spacing_normal"
+    android:layout_marginTop="@dimen/spacing_micro"
+    android:background="@drawable/card_background"
+    android:paddingBottom="@dimen/spacing_normal"
     tools:ignore="RtlSymmetry">
 
     <LinearLayout
@@ -18,7 +22,6 @@
             style="@style/TextAppearance.AppCompat.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?colorSurface"
             android:paddingBottom="@dimen/spacing_normal"
             android:paddingEnd="@dimen/spacing_xs_large"
             android:paddingStart="@dimen/spacing_xs_large"
@@ -233,12 +236,6 @@
 
             </LinearLayout>
         </HorizontalScrollView>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="@dimen/spacing_normal"
-            android:background="?dividerColor"/>
 
     </LinearLayout>
 

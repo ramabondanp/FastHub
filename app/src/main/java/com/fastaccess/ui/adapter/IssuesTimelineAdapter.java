@@ -93,10 +93,9 @@ public class IssuesTimelineAdapter extends BaseRecyclerAdapter<TimelineModel, Ba
         } else if (model.getType() == TimelineModel.STATUS && model.getStatus() != null) {
             ((PullStatusViewHolder) holder).bind(model.getStatus());
         }
-        if (model.getType() != TimelineModel.COMMENT) {
-            StaggeredGridLayoutManager.LayoutParams layoutParams = (StaggeredGridLayoutManager.LayoutParams) holder.itemView.getLayoutParams();
-            layoutParams.setFullSpan(true);
-        }
+        // columns would show a conversation out of order
+        StaggeredGridLayoutManager.LayoutParams layoutParams = (StaggeredGridLayoutManager.LayoutParams) holder.itemView.getLayoutParams();
+        layoutParams.setFullSpan(true);
     }
 
     @Override public int getItemViewType(int position) {

@@ -24,7 +24,6 @@ import com.fastaccess.helper.Bundler;
 import com.fastaccess.provider.rest.loadmore.OnLoadMore;
 import com.fastaccess.provider.timeline.CommentsHelper;
 import com.fastaccess.ui.adapter.IssuesTimelineAdapter;
-import com.fastaccess.ui.adapter.viewholder.TimelineCommentsViewHolder;
 import com.fastaccess.ui.base.BaseFragment;
 import com.fastaccess.ui.modules.editor.EditorActivity;
 import com.fastaccess.ui.modules.editor.comment.CommentEditorFragment;
@@ -114,7 +113,6 @@ public class PullRequestTimelineFragment extends BaseFragment<PullRequestTimelin
         recycler.setAdapter(adapter);
         fastScroller.setVisibility(View.VISIBLE);
         fastScroller.attachRecyclerView(recycler);
-        recycler.addDivider(TimelineCommentsViewHolder.class);
         getLoadMore().initialize(getPresenter().getCurrentPage(), getPresenter().getPreviousTotal());
         recycler.addOnScrollListener(getLoadMore());
         if (savedInstanceState == null) {

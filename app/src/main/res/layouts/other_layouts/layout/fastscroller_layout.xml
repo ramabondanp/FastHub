@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end"
         android:contentDescription="@null"
-        android:paddingStart="6dp"
+        android:paddingStart="9dp"
         android:src="@drawable/fastscroller_bubble"
         tools:ignore="RtlSymmetry"/>
 

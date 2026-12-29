@@ -8,7 +8,7 @@
     android:layout_marginEnd="@dimen/spacing_xs_large"
     android:layout_marginStart="@dimen/spacing_xs_large"
     android:layout_marginTop="@dimen/spacing_normal"
-    android:background="?card_background"
+    android:background="@drawable/card_background"
     android:orientation="vertical"
     android:paddingBottom="@dimen/spacing_micro"
     android:paddingTop="@dimen/spacing_normal">
