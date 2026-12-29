@@ -79,8 +79,8 @@ public interface RepoService {
     Observable<Response<Boolean>> unwatchRepo(@Path("owner") String owner, @Path("repo") String repo);
 
     @NonNull @GET("repos/{owner}/{repo}/commits")
-    Observable<Pageable<Commit>> getCommits(@Path("owner") String owner, @Path("repo") String repo,
-                                            @NonNull @Query("sha") String branch, @Query("page") int page);
+    Observable<Response<Pageable<Commit>>> getCommits(@Path("owner") String owner, @Path("repo") String repo,
+                                                      @NonNull @Query("sha") String branch, @Query("page") int page);
 
     @NonNull @GET("repos/{owner}/{repo}/commits")
     Observable<Pageable<Commit>> getLatestCommits(@Path("owner") String owner, @Path("repo") String repo,
@@ -92,10 +92,10 @@ public interface RepoService {
                                                      @Query("per_page") int perPage, @Query("page") int page);
 
     @NonNull @GET("repos/{owner}/{repo}/commits")
-    Observable<Pageable<Commit>> getCommits(@Path("owner") String owner, @Path("repo") String repo,
-                                            @NonNull @Query("sha") String branch,
-                                            @NonNull @Query("path") String path,
-                                            @Query("page") int page);
+    Observable<Response<Pageable<Commit>>> getCommits(@Path("owner") String owner, @Path("repo") String repo,
+                                                      @NonNull @Query("sha") String branch,
+                                                      @NonNull @Query("path") String path,
+                                                      @Query("page") int page);
 
     @NonNull @GET("repos/{owner}/{repo}/releases")
     @Headers("Accept: application/vnd.github.VERSION.full+json")
@@ -117,7 +117,7 @@ public interface RepoService {
     Observable<Release> getTagRelease(@Path("owner") String owner, @Path("repo") String repo, @Path("tag") String tag);
 
     @NonNull @GET("repos/{owner}/{repo}/contributors")
-    Observable<Pageable<User>> getContributors(@Path("owner") String owner, @Path("repo") String repo, @Query("page") int page);
+    Observable<Response<Pageable<User>>> getContributors(@Path("owner") String owner, @Path("repo") String repo, @Query("page") int page);
 
     @NonNull @GET("repos/{owner}/{repo}/commits/{sha}")
     @Headers("Accept: application/vnd.github.VERSION.full+json, application/vnd.github.squirrel-girl-preview")
@@ -143,9 +143,9 @@ public interface RepoService {
     Observable<Response<Boolean>> deleteComment(@Path("owner") String owner, @Path("repo") String repo, @Path("id") long id);
 
     @NonNull @GET("repos/{owner}/{repo}/contents/{path}")
-    Observable<Pageable<RepoFile>> getRepoFiles(@NonNull @Path("owner") String owner, @NonNull @Path("repo") String repo,
-                                                @NonNull @Path(value = "path", encoded = true) String path,
-                                                @NonNull @Query("ref") String ref);
+    Observable<Response<Pageable<RepoFile>>> getRepoFiles(@NonNull @Path("owner") String owner, @NonNull @Path("repo") String repo,
+                                                          @NonNull @Path(value = "path", encoded = true) String path,
+                                                          @NonNull @Query("ref") String ref);
 
     @NonNull @GET("repos/{owner}/{repo}/git/trees/{sha}?recursive=1")
     Observable<TreeResponseModel> getRepoTree(@NonNull @Path("owner") String owner, @NonNull @Path("repo") String repo,

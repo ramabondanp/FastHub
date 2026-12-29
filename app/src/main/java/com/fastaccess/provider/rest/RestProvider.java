@@ -6,11 +6,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Environment;
+import android.os.Parcelable;
 import android.text.TextUtils;
 
 import com.fastaccess.BuildConfig;
 import com.fastaccess.R;
 import com.fastaccess.data.dao.GitHubErrorResponse;
+import com.fastaccess.data.dao.Pageable;
 import com.fastaccess.data.dao.GitHubStatusModel;
 import com.fastaccess.data.service.ContentService;
 import com.fastaccess.data.service.GistService;
@@ -45,6 +47,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.ResponseBody;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.HttpException;
+import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
 
@@ -134,6 +137,18 @@ public class RestProvider {
             return ((HttpException) throwable).code();
         }
         return -1;
+    }
+
+    /**
+     * For lists that GitHub refuses with the given code, or returns without a body, when a repository has no commits.
+     */
+    @NonNull public static <T extends Parcelable> Observable<Pageable<T>> emptyOnCode(@NonNull Observable<Response<Pageable<T>>> observable,
+                                                                                      int code) {
+        return observable.map(response -> {
+            if (response.code() == code) return new Pageable<T>();
+            if (!response.isSuccessful()) throw new HttpException(response);
+            return response.body();
+        });
     }
 
     @NonNull public static UserRestService getUserService(boolean enterprise) {

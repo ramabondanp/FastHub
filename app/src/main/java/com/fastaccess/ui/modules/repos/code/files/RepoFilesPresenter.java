@@ -9,6 +9,7 @@ import com.fastaccess.R;
 import com.fastaccess.data.dao.CommitRequestModel;
 import com.fastaccess.data.dao.RepoPathsManager;
 import com.fastaccess.data.dao.model.RepoFile;
+import com.fastaccess.helper.InputHelper;
 import com.fastaccess.helper.RxHelper;
 import com.fastaccess.provider.rest.RestProvider;
 import com.fastaccess.ui.base.mvp.presenter.BasePresenter;
@@ -73,7 +74,9 @@ class RepoFilesPresenter extends BasePresenter<RepoFilesMvp.View> implements Rep
 
     @Override public void onCallApi(@Nullable RepoFile toAppend) {
         if (repoId == null || login == null) return;
-        makeRestCall(RestProvider.getRepoService(isEnterprise()).getRepoFiles(login, repoId, path, ref)
+        // Only the root folder can be missing because the repository is empty.
+        int emptyCode = InputHelper.isEmpty(path) ? 404 : 204;
+        makeRestCall(RestProvider.emptyOnCode(RestProvider.getRepoService(isEnterprise()).getRepoFiles(login, repoId, path, ref), emptyCode)
                 .flatMap(response -> {
                     if (response != null && response.getItems() != null) {
                         return Observable.fromIterable(response.getItems())

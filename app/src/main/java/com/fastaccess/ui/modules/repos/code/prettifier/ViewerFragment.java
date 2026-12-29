@@ -100,6 +100,10 @@ public class ViewerFragment extends BaseFragment<ViewerMvp.View, ViewerPresenter
         onShowError(getString(msg));
     }
 
+    @Override public void onReadmeNotFound() {
+        stateLayout.setEmptyText(R.string.no_readme_found);
+    }
+
     @Override public void onShowMdProgress() {
         loader.setIndeterminate(true);
         loader.setVisibility(View.VISIBLE);

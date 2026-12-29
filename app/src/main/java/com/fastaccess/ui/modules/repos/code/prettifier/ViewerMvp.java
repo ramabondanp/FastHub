@@ -26,6 +26,8 @@ interface ViewerMvp {
 
         void onShowError(@StringRes int msg);
 
+        void onReadmeNotFound();
+
         void onShowMdProgress();
 
         void openUrl(@NonNull String url);

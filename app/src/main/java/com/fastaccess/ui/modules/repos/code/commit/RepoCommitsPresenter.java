@@ -19,6 +19,7 @@ import com.fastaccess.ui.modules.repos.code.commit.details.CommitPagerActivity;
 import java.util.ArrayList;
 
 import io.reactivex.Observable;
+import retrofit2.Response;
 
 /**
  * Created by Kosh on 03 Dec 2016, 3:48 PM
@@ -67,17 +68,17 @@ class RepoCommitsPresenter extends BasePresenter<RepoCommitsMvp.View> implements
             return false;
         }
         if (repoId == null || login == null) return false;
-        Observable<Pageable<Commit>> observable = InputHelper.isEmpty(path)
+        Observable<Response<Pageable<Commit>>> observable = InputHelper.isEmpty(path)
                                                   ? RestProvider.getRepoService(isEnterprise()).getCommits(login, repoId, branch, page)
                                                   : RestProvider.getRepoService(isEnterprise()).getCommits(login, repoId, branch, path, page);
-        makeRestCall(observable, response -> {
-            if (response != null && response.getItems() != null) {
-                lastPage = response.getLast();
+        makeRestCall(RestProvider.emptyOnCode(observable, 409), response -> {
+            lastPage = response.getLast();
+            if (response.getItems() != null) {
                 if (getCurrentPage() == 1) {
                     manageDisposable(Commit.save(response.getItems(), repoId, login));
                 }
             }
-            sendToView(view -> view.onNotifyAdapter(response != null ? response.getItems() : null, page));
+            sendToView(view -> view.onNotifyAdapter(response.getItems(), page));
         });
         return true;
     }

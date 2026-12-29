@@ -53,7 +53,7 @@ class RepoContributorsPresenter extends BasePresenter<RepoContributorsMvp.View> 
             sendToView(RepoContributorsMvp.View::hideProgress);
             return false;
         }
-        makeRestCall(RestProvider.getRepoService(isEnterprise()).getContributors(login, repoId, page),
+        makeRestCall(RestProvider.emptyOnCode(RestProvider.getRepoService(isEnterprise()).getContributors(login, repoId, page), 204),
                 response -> {
                     if (response != null) {
                         lastPage = response.getLast();

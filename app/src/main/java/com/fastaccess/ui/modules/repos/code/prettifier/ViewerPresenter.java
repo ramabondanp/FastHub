@@ -37,6 +37,8 @@ class ViewerPresenter extends BasePresenter<ViewerMvp.View> implements ViewerMvp
         if (code == 404) {
             if (!isRepo) {
                 sendToView(view -> view.onShowError(R.string.no_file_found));
+            } else {
+                sendToView(ViewerMvp.View::onReadmeNotFound);
             }
             sendToView(BaseMvp.FAView::hideProgress);
         } else {
