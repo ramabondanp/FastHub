@@ -33,9 +33,16 @@ import com.fastaccess.ui.modules.repos.code.releases.ReleasesListActivity;
 import com.fastaccess.ui.modules.repos.wiki.WikiActivity;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.Observable;
+import io.reactivex.Scheduler;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 
 /**
  * Created by Kosh on 11 Nov 2016, 12:36 PM
@@ -45,7 +52,13 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
     private ArrayList<Event> eventsModels = new ArrayList<>();
     private int page;
     private int previousTotal;
+    /**
+     * Shared by all feeds, to load the details only once and not too many at a time.
+     */
+    private static final EventDetailsLoader DETAILS_LOADER = new EventDetailsLoader();
+    private static final Scheduler DETAILS_SCHEDULER = Schedulers.from(Executors.newFixedThreadPool(4));
     private final EventsLoader eventsLoader = new EventsLoader();
+    private final Map<Event, AtomicBoolean> loadingDetails = new IdentityHashMap<>();
     @com.evernote.android.state.State String user;
     @com.evernote.android.state.State boolean isOrg;
 
@@ -78,10 +91,34 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
             observable = eventsLoader.loadReceived(RestProvider.getUserService(PrefGetter.isEnterprise()), login.getLogin());
         }
         makeRestCall(observable, events -> {
+            for (Event event : events) {
+                if (EventDetailsLoader.isMissingDetails(event)) DETAILS_LOADER.fillFromCache(event);
+            }
             manageDisposable(Event.save(events, user));
             sendToView(view -> view.onNotifyAdapter(events, 1));
         });
         return true;
+    }
+
+    @Override public void onEventShown(@NonNull Event event) {
+        if (loadingDetails.containsKey(event) || !EventDetailsLoader.isMissingDetails(event)) return;
+        boolean isEnterprise = LinkParserHelper.isEnterprise(event.getRepo().getUrl());
+        AtomicBoolean isHidden = new AtomicBoolean();
+        loadingDetails.put(event, isHidden);
+        manageDisposable(Observable.defer(() -> isHidden.get() ? Observable.empty() // scrolled past before it was its turn
+                                                               : DETAILS_LOADER.load(RestProvider.getRepoService(isEnterprise),
+                                                                                     RestProvider.getIssueService(isEnterprise), event))
+                .subscribeOn(DETAILS_SCHEDULER)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(details -> {
+                    EventDetailsLoader.fill(event, details);
+                    sendToView(view -> view.onEventChanged(event));
+                }, Throwable::printStackTrace)); // the event is still useful without them
+    }
+
+    @Override public void onEventHidden(@NonNull Event event) {
+        AtomicBoolean isHidden = loadingDetails.remove(event);
+        if (isHidden != null) isHidden.set(true);
     }
 
     @Override public int getCurrentPage() {

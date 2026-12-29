@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.fastaccess.data.dao.BranchesModel;
 import com.fastaccess.data.dao.CommentRequestModel;
+import com.fastaccess.data.dao.CommitComparisonModel;
 import com.fastaccess.data.dao.CreateMilestoneModel;
 import com.fastaccess.data.dao.LabelModel;
 import com.fastaccess.data.dao.MarkdownModel;
@@ -80,6 +81,15 @@ public interface RepoService {
     @NonNull @GET("repos/{owner}/{repo}/commits")
     Observable<Pageable<Commit>> getCommits(@Path("owner") String owner, @Path("repo") String repo,
                                             @NonNull @Query("sha") String branch, @Query("page") int page);
+
+    @NonNull @GET("repos/{owner}/{repo}/commits")
+    Observable<Pageable<Commit>> getLatestCommits(@Path("owner") String owner, @Path("repo") String repo,
+                                                  @NonNull @Query("sha") String sha, @Query("per_page") int perPage);
+
+    @NonNull @GET("repos/{owner}/{repo}/compare/{base}...{head}")
+    Observable<CommitComparisonModel> compareCommits(@Path("owner") String owner, @Path("repo") String repo,
+                                                     @NonNull @Path("base") String base, @NonNull @Path("head") String head,
+                                                     @Query("per_page") int perPage, @Query("page") int page);
 
     @NonNull @GET("repos/{owner}/{repo}/commits")
     Observable<Pageable<Commit>> getCommits(@Path("owner") String owner, @Path("repo") String repo,

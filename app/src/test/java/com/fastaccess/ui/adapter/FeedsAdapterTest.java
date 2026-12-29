@@ -37,6 +37,28 @@ public class FeedsAdapterTest {
         assertEquals(View.GONE, holder.itemView.findViewById(R.id.description).getVisibility());
     }
 
+    @Test public void bindsPushedCommits() {
+        FeedsViewHolder holder = bind("{\"type\":\"PushEvent\",\"actor\":{\"login\":\"octocat\"},\"repo\":{\"name\":\"a/b\"},"
+                + "\"created_at\":\"2026-12-29T08:00:00Z\",\"payload\":{\"ref\":\"refs/heads/main\",\"size\":2,\"commits\":["
+                + "{\"sha\":\"0123456789\",\"message\":\"Subject\\n\\nBody\"},{\"sha\":\"abcdef0123\",\"message\":\"Second\"}]}}");
+
+        assertDescription("2 new commits\n0123456 Subject\nabcdef0 Second", holder);
+    }
+
+    @Test public void bindsPullRequestTitleForEveryAction() {
+        FeedsViewHolder holder = bind("{\"type\":\"PullRequestEvent\",\"actor\":{\"login\":\"octocat\"},\"repo\":{\"name\":\"a/b\"},"
+                + "\"created_at\":\"2026-12-29T08:00:00Z\","
+                + "\"payload\":{\"action\":\"assigned\",\"pull_request\":{\"number\":7,\"title\":\"Title\"}}}");
+
+        assertDescription("Title", holder);
+    }
+
+    private static void assertDescription(String expected, FeedsViewHolder holder) {
+        TextView description = holder.itemView.findViewById(R.id.description);
+        assertEquals(expected, description.getText().toString());
+        assertEquals(View.VISIBLE, description.getVisibility());
+    }
+
     private FeedsViewHolder bind(String json) {
         FragmentActivity activity = Robolectric.buildActivity(FragmentActivity.class).get();
         activity.setTheme(R.style.ThemeLight);

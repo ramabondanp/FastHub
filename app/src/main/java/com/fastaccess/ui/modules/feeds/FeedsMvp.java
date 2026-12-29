@@ -10,6 +10,7 @@ import com.fastaccess.data.dao.GitCommitModel;
 import com.fastaccess.data.dao.SimpleUrlsModel;
 import com.fastaccess.data.dao.model.Event;
 import com.fastaccess.provider.rest.loadmore.OnLoadMore;
+import com.fastaccess.ui.adapter.FeedsAdapter;
 import com.fastaccess.ui.base.mvp.BaseMvp;
 import com.fastaccess.ui.widgets.dialog.ListDialogView;
 import com.fastaccess.ui.widgets.recyclerview.BaseViewHolder;
@@ -27,6 +28,8 @@ public interface FeedsMvp {
 
         void onNotifyAdapter(@Nullable List<Event> events, int page);
 
+        void onEventChanged(@NonNull Event event);
+
         void onOpenRepoChooser(@NonNull ArrayList<SimpleUrlsModel> models);
 
         @NonNull OnLoadMore<String> getLoadMore();
@@ -36,6 +39,7 @@ public interface FeedsMvp {
 
     interface Presenter extends BaseMvp.FAPresenter,
             BaseViewHolder.OnItemClickListener<Event>,
+            FeedsAdapter.OnEventVisibilityListener,
             BaseMvp.PaginationListener {
 
         void onFragmentCreated(@NonNull Bundle argument);

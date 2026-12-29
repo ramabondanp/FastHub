@@ -45,6 +45,7 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
     @BindView(R.id.title) FontTextView title;
     @BindView(R.id.date) FontTextView date;
     private Resources resources;
+    @Nullable private Event event;
 
     public FeedsViewHolder(@NonNull View itemView, @Nullable BaseRecyclerAdapter adapter) {
         super(itemView, adapter);
@@ -59,7 +60,12 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
         }
     }
 
+    @Nullable public Event getEvent() {
+        return event;
+    }
+
     @Override public void bind(@NonNull Event eventsModel) {
+        event = eventsModel;
         appendAvatar(eventsModel);
         SpannableBuilder spannableBuilder = SpannableBuilder.builder();
         appendActor(eventsModel, spannableBuilder);
@@ -208,9 +214,10 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
         int size = commits != null ? commits.size() : -1;
         SpannableBuilder spanCommits = SpannableBuilder.builder();
         if (size > 0) {
-            if (size != 1) spanCommits.append(String.valueOf(eventsModel.getPayload().getSize())).append(" new commits").append("\n");
-            else spanCommits.append("1 new commit").append("\n");
-            int max = 5;
+            int total = eventsModel.getPayload().getSize();
+            if (total == 1) spanCommits.append("1 new commit").append("\n");
+            else if (total > 1) spanCommits.append(String.valueOf(total)).append(" new commits").append("\n");
+            int max = 3;
             int appended = 0;
             for (GitCommitModel commit : commits) {
                 if (commit == null) continue;
@@ -218,7 +225,7 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
                 if (TextUtils.isEmpty(sha)) continue;
                 sha = sha.length() > 7 ? sha.substring(0, 7) : sha;
                 spanCommits.url(sha).append(" ")
-                        .append(commit.getMessage() != null ? commit.getMessage().replaceAll("\\r?\\n|\\r", " ") : "")
+                        .append(commit.getMessage() != null ? commit.getMessage().split("\\r?\\n|\\r", 2)[0] : "")
                         .append("\n");
                 appended++;
                 if (appended == max) break;
@@ -226,7 +233,7 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
         }
         if (spanCommits.length() > 0) {
             int last = spanCommits.length();
-            description.setMaxLines(5);
+            description.setMaxLines(7);
             description.setText(spanCommits.delete(last - 1, last));
             description.setVisibility(View.VISIBLE);
         } else {
@@ -252,6 +259,15 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
             MarkDownProvider.stripMdText(description, comment.getBody().replaceAll("\\r?\\n|\\r", " "));
             description.setVisibility(View.VISIBLE);
         } else {
+            appendPullRequestTitle(pullRequest);
+        }
+    }
+
+    private void appendPullRequestTitle(PullRequest pullRequest) {
+        if (pullRequest.getTitle() != null) {
+            description.setText(pullRequest.getTitle());
+            description.setVisibility(View.VISIBLE);
+        } else {
             description.setText("");
             description.setVisibility(View.GONE);
         }
@@ -273,15 +289,7 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
                 .append(eventsModel.getRepo().getName())
                 .bold("#")
                 .bold(String.valueOf(issue.getNumber()));
-        if ("opened".equals(action) || "closed".equals(action)) {
-            if (issue.getTitle() != null) {
-                MarkDownProvider.stripMdText(description, issue.getTitle().replaceAll("\\r?\\n|\\r", " "));
-                description.setVisibility(View.VISIBLE);
-            } else {
-                description.setText("");
-                description.setVisibility(View.GONE);
-            }
-        }
+        appendPullRequestTitle(issue);
     }
 
     private void appendPublicEvent(SpannableBuilder spannableBuilder, Event eventsModel) {

@@ -73,6 +73,7 @@ public class FeedsFragment extends BaseFragment<FeedsMvp.View, FeedsPresenter> i
         recycler.setEmptyView(stateLayout, refresh);
         adapter = new FeedsAdapter(getPresenter().getEvents(), isProfile());
         adapter.setListener(getPresenter());
+        adapter.setVisibilityListener(getPresenter());
         getLoadMore().initialize(getPresenter().getCurrentPage(), getPresenter()
                 .getPreviousTotal());
         recycler.setAdapter(adapter);
@@ -101,6 +102,10 @@ public class FeedsFragment extends BaseFragment<FeedsMvp.View, FeedsPresenter> i
         } else {
             adapter.addItems(items);
         }
+    }
+
+    @Override public void onEventChanged(@NonNull Event event) {
+        adapter.onEventChanged(event);
     }
 
     @Override public void showProgress(@StringRes int resId) {
