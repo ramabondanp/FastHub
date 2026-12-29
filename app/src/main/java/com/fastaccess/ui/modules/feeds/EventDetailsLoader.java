@@ -13,8 +13,10 @@ import com.fastaccess.data.service.IssueService;
 import com.fastaccess.data.service.RepoService;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import io.reactivex.Observable;
@@ -28,6 +30,7 @@ class EventDetailsLoader {
     private static final String NO_COMMIT = "0000000000000000000000000000000000000000";
 
     private final LruCache<String, Object> cache = new LruCache<>(500);
+    private final Map<String, Observable<Object>> loading = new HashMap<>();
 
     static boolean isMissingDetails(@NonNull Event event) {
         PayloadModel payload = event.getPayload();
@@ -54,9 +57,31 @@ class EventDetailsLoader {
     }
 
     /**
-     * The details, which {@link #fill} adds to the event.
+     * The details, which {@link #fill} adds to the event. Events with the same details share one request.
      */
     @NonNull Observable<Object> load(@NonNull RepoService repoService, @NonNull IssueService issueService, @NonNull Event event) {
+        String key = getKey(event);
+        synchronized (loading) {
+            Object details = cache.get(key);
+            if (details != null) return Observable.just(details);
+            Observable<Object> request = loading.get(key);
+            if (request == null) {
+                request = request(repoService, issueService, event)
+                        .doOnNext(result -> cache.put(key, result))
+                        .doFinally(() -> {
+                            synchronized (loading) {
+                                loading.remove(key);
+                            }
+                        })
+                        .replay(1)
+                        .refCount();
+                loading.put(key, request);
+            }
+            return request;
+        }
+    }
+
+    @NonNull private static Observable<Object> request(@NonNull RepoService repoService, @NonNull IssueService issueService, @NonNull Event event) {
         String[] repo = event.getRepo().getName().split("/");
         PayloadModel payload = event.getPayload();
         Observable<?> details;
@@ -67,8 +92,7 @@ class EventDetailsLoader {
                     .filter(issue -> issue.getTitle() != null)
                     .map(issue -> issue.getTitle());
         }
-        String key = getKey(event);
-        return details.cast(Object.class).doOnNext(result -> cache.put(key, result));
+        return details.cast(Object.class);
     }
 
     static void fill(@NonNull Event event, @NonNull Object details) {

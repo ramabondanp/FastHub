@@ -15,12 +15,15 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.io.IOException;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import io.reactivex.Observable;
+import io.reactivex.observers.TestObserver;
+import io.reactivex.subjects.PublishSubject;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -98,6 +101,35 @@ public class EventDetailsLoaderTest {
         assertTrue(loader.fillFromCache(review));
         assertEquals("Title", review.getPayload().getPullRequest().getTitle());
         assertEquals(1, requests);
+    }
+
+    @Test public void sharesTheRequestForTheSamePullRequest() {
+        PublishSubject<Issue> response = PublishSubject.create();
+        IssueService slowService = (IssueService) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{IssueService.class},
+                (proxy, method, args) -> {
+                    requests++;
+                    return response;
+                });
+        String payload = "{\"action\":\"closed\",\"pull_request\":{\"number\":7}}";
+        TestObserver<Object> first = loader.load(repoService, slowService, event("PullRequestEvent", payload)).test();
+        TestObserver<Object> second = loader.load(repoService, slowService, event("PullRequestEvent", payload)).test();
+        first.dispose(); // scrolled past, the other one is still shown
+        Issue issue = new Issue();
+        issue.setTitle("Title");
+        response.onNext(issue);
+        response.onComplete();
+        second.assertResult("Title");
+        loader.load(repoService, slowService, event("PullRequestEvent", payload)).test().assertResult("Title");
+        assertEquals(1, requests);
+    }
+
+    @Test public void triesAgainAfterAnError() {
+        IssueService failingService = (IssueService) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{IssueService.class},
+                (proxy, method, args) -> Observable.error(new IOException()));
+        Event event = event("PullRequestEvent", "{\"action\":\"closed\",\"pull_request\":{\"number\":7}}");
+        loader.load(repoService, failingService, event).test().assertError(IOException.class);
+        load(event);
+        assertEquals("Title", event.getPayload().getPullRequest().getTitle());
     }
 
     private void assertPush(Event event, int size, String... shas) {
