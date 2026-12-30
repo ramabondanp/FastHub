@@ -2,7 +2,6 @@ apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'com.apollographql.apollo'
-apply plugin: 'com.google.firebase.firebase-perf'
 
 // release_gradle.properties (not in git) overrides the public debug keys.
 def appProperties = new Properties()
@@ -41,6 +40,9 @@ android {
         buildConfigField "String", "REST_URL", '"https://api.github.com/"'
         buildConfigField "String", "IMGUR_URL", '"https://api.imgur.com/3/"'
         multiDexEnabled true
+        // leaves out the translations of the libraries for languages the app doesn't have, add new languages here
+        resourceConfigurations += ['en', 'ar', 'bg', 'cs', 'de', 'es', 'fr', 'in', 'it', 'ja', 'ko', 'lt', 'pl', 'pt-rBR', 'pt-rPT', 'ru', 'tr',
+                                   'zh-rCN', 'zh-rTW']
     }
 
     buildTypes {
@@ -115,6 +117,10 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-processor', 'lombok.launch.AnnotationProcessorHider$AnnotationProcessor']
 }
 
+configurations.configureEach {
+    exclude group: 'org.apache.ant' // a build tool which htmlcleaner depends on only for its Ant task
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'androidx.appcompat:appcompat:1.6.1'
@@ -124,7 +130,6 @@ dependencies {
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.legacy:legacy-preference-v14:1.0.0'
     implementation 'androidx.browser:browser:1.2.0'
-    implementation 'androidx.palette:palette:1.0.0'
     implementation 'androidx.annotation:annotation:1.1.0'
     implementation 'androidx.core:core:1.1.0'
     implementation "net.grandcentrix.thirtyinch:thirtyinch:${thirtyinchVersion}"
@@ -156,11 +161,8 @@ dependencies {
     implementation "com.atlassian.commonmark:commonmark-ext-ins:${commonmark}"
     implementation "com.atlassian.commonmark:commonmark-ext-yaml-front-matter:${commonmark}"
     implementation platform("com.google.firebase:firebase-bom:32.8.1")
-    implementation "com.google.firebase:firebase-analytics"
-    implementation "com.google.firebase:firebase-inappmessaging"
     implementation "com.google.firebase:firebase-messaging"
     implementation "com.google.firebase:firebase-database"
-    implementation 'com.google.firebase:firebase-perf'
     implementation "com.google.android.gms:play-services-base:18.3.0"
     implementation('com.github.b3er.rxfirebase:firebase-database-kotlin:11.2.0') { transitive = false }
     implementation('com.github.b3er.rxfirebase:firebase-database:11.2.0') { transitive = false }
@@ -173,7 +175,6 @@ dependencies {
     implementation("com.apollographql.apollo:apollo-runtime:${apolloVersion}")
     implementation 'com.jaredrummler:android-device-names:1.1.9'
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:2.1.0'
-    implementation 'com.google.guava:guava:27.0.1-android' /*to be removed*/
 
     testImplementation "org.robolectric:robolectric:4.13"
     testImplementation "junit:junit:${junitVersion}"
