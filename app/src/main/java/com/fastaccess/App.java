@@ -6,6 +6,7 @@ import androidx.preference.PreferenceManager;
 
 import com.fastaccess.data.dao.model.Models;
 import com.fastaccess.helper.DeviceNameGetter;
+import com.fastaccess.helper.SystemBars;
 import com.fastaccess.helper.TypeFaceHelper;
 import com.fastaccess.provider.colors.ColorsProvider;
 import com.fastaccess.provider.emoji.EmojiManager;
@@ -44,6 +45,7 @@ public class App extends Application {
 
     private void init() {
         RxBillingService.register(this);
+        SystemBars.register(this);
         deleteDatabase("database.db");
         getDataStore();
         setupPreference();

@@ -7,7 +7,7 @@ buildscript {
         supportVersion = "27.1.0"
         thirtyinchVersion = '0.9.6'
         retrofit = '2.7.0'
-        junitVersion = '4.12'
+        junitVersion = '4.13.2'
         mockitoVersion = '1.10.19'
         assertjVersion = '2.5.0'
         espresseVersion = '2.2.2'
@@ -23,7 +23,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.7.3'
+        classpath 'com.android.tools.build:gradle:8.13.2'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlin_version}"
         classpath 'com.google.gms:google-services:4.4.2'
         classpath "com.apollographql.apollo:apollo-gradle-plugin:${apolloVersion}"

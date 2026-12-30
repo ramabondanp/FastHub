@@ -11,6 +11,7 @@ import butterknife.OnClick
 import com.fastaccess.R
 import com.fastaccess.data.dao.FragmentPagerAdapterModel
 import com.fastaccess.helper.PrefGetter
+import com.fastaccess.helper.SystemBars
 import com.fastaccess.ui.adapter.FragmentsPagerAdapter
 import com.fastaccess.ui.base.BaseActivity
 import com.fastaccess.ui.base.mvp.BaseMvp
@@ -76,21 +77,21 @@ class ThemeActivity : BaseActivity<BaseMvp.FAView, BasePresenter<BaseMvp.FAView>
             anim.addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     super.onAnimationEnd(animation)
-                    window?.statusBarColor = color
-                    changeNavColor(color)
+                    changeBarColors(color, darkIcons)
                 }
             })
             parentLayout.setBackgroundColor(color)
             anim.start()
         } else {
             parentLayout.setBackgroundColor(color)
-            window.statusBarColor = color
-            changeNavColor(color)
+            changeBarColors(color, darkIcons)
         }
     }
 
-    private fun changeNavColor(color: Int) {
+    private fun changeBarColors(color: Int, darkIcons: Boolean) {
+        window?.statusBarColor = color
         window?.navigationBarColor = color
+        SystemBars.setColors(this, color, color, darkIcons)
     }
 
     override fun onThemeApplied() {

@@ -2,8 +2,10 @@ package com.fastaccess.ui.modules.main.donation
 
 import android.app.Activity
 import android.app.ProgressDialog
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
 import com.fastaccess.App
 import com.fastaccess.BuildConfig
 import com.fastaccess.R
@@ -25,6 +27,9 @@ class CheckPurchaseActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 16 and later don't call onBackPressed
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {}
+        }
         progress = ProgressDialog(this)
                 .apply {
                     setMessage(getString(R.string.in_progress))

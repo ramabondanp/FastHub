@@ -26,11 +26,11 @@ android {
         }
     }
     namespace 'com.fastaccess'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId "com.fastaccess.github"
         minSdk 21
-        targetSdk 34
+        targetSdk 36
         versionCode 473
         versionName "4.7.3"
         buildConfigField "String", "GITHUB_CLIENT_ID", quoted(secret('github_client_id'))
@@ -176,7 +176,7 @@ dependencies {
     implementation 'com.jaredrummler:android-device-names:1.1.9'
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:2.1.0'
 
-    testImplementation "org.robolectric:robolectric:4.13"
+    testImplementation "org.robolectric:robolectric:4.16.1"
     testImplementation "junit:junit:${junitVersion}"
 
     compileOnly "org.projectlombok:lombok:${lombokVersion}"

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
@@ -89,6 +90,14 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
 
     private MainNavDrawer mainNavDrawer;
 
+    /**
+     * Android 16 and later don't call {@link #onBackPressed()} any more, only this.
+     */
+    private final OnBackPressedCallback backPressedCallback = new OnBackPressedCallback(true) {
+        @Override public void handleOnBackPressed() {
+            onBackPressed();
+        }
+    };
     private long backPressTimer;
     private Toast toast;
 
@@ -115,6 +124,7 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
         setupTheme();
         AppHelper.updateAppLanguage(this);
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, backPressedCallback);
         setTitleInAppLanguage();
         if (layout() != 0) {
             setContentView(layout());
@@ -236,8 +246,8 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
     }
 
     @Override public void onBackPressed() {
-        if (drawer != null && drawer.isDrawerOpen(GravityCompat.START)) {
-            closeDrawer();
+        if (drawer != null && (drawer.isDrawerOpen(GravityCompat.START) || drawer.isDrawerOpen(GravityCompat.END))) {
+            drawer.closeDrawers();
         } else {
             boolean clickTwiceToExit = !PrefGetter.isTwiceBackButtonDisabled();
             superOnBackPressed(clickTwiceToExit);
@@ -443,14 +453,20 @@ public abstract class BaseActivity<V extends BaseMvp.FAView, P extends BasePrese
         if (this instanceof MainActivity) {
             if (didClickTwice) {
                 if (canExit()) {
-                    super.onBackPressed();
+                    goBack();
                 }
             } else {
-                super.onBackPressed();
+                goBack();
             }
         } else {
-            super.onBackPressed();
+            goBack();
         }
+    }
+
+    private void goBack() {
+        backPressedCallback.setEnabled(false); // super would only call it again
+        super.onBackPressed();
+        backPressedCallback.setEnabled(true);
     }
 
     private boolean canExit() {
