@@ -32,7 +32,8 @@ public enum EventsType {
     ProjectCardEvent(R.string.card_event, R.drawable.ic_info_outline),
     ProjectColumnEvent(R.string.project_event, R.drawable.ic_info_outline),
     OrganizationEvent(R.string.organization_event, R.drawable.ic_profile),
-    ProjectEvent(R.string.project_event, R.drawable.ic_info_outline);
+    ProjectEvent(R.string.project_event, R.drawable.ic_info_outline),
+    DiscussionEvent(R.string.discussion_event, R.drawable.ic_comment);
 
     @StringRes int type;
     @DrawableRes int drawableRes;

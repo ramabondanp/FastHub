@@ -40,6 +40,15 @@ public class FeedsAdapterTest {
         assertEquals(View.GONE, holder.itemView.findViewById(R.id.description).getVisibility());
     }
 
+    @Test public void bindsDiscussion() {
+        FeedsViewHolder holder = bind("{\"type\":\"DiscussionEvent\",\"actor\":{\"login\":\"octocat\"},\"repo\":{\"name\":\"a/b\"},"
+                + "\"created_at\":\"2026-12-29T08:00:00Z\",\"payload\":{\"action\":\"created\","
+                + "\"discussion\":{\"number\":7,\"title\":\"Title\"}}}");
+
+        assertEquals("octocat created discussion a/b#7", ((TextView) holder.itemView.findViewById(R.id.title)).getText().toString());
+        assertEquals("Title", ((TextView) holder.itemView.findViewById(R.id.description)).getText().toString());
+    }
+
     @Test public void updatesItemsAroundTheKnownOnes() {
         FeedsAdapter adapter = new FeedsAdapter(new ArrayList<>(Arrays.asList(event(2), event(1))));
         List<String> changes = new ArrayList<>();

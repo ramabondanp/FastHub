@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.fastaccess.R;
+import com.fastaccess.data.dao.DiscussionModel;
 import com.fastaccess.data.dao.GitCommitModel;
 import com.fastaccess.data.dao.LabelModel;
 import com.fastaccess.data.dao.PayloadModel;
@@ -21,6 +22,7 @@ import com.fastaccess.data.dao.model.PullRequest;
 import com.fastaccess.data.dao.model.Release;
 import com.fastaccess.data.dao.model.User;
 import com.fastaccess.data.dao.types.EventsType;
+import com.fastaccess.helper.InputHelper;
 import com.fastaccess.helper.ParseDateFormat;
 import com.fastaccess.provider.markdown.MarkDownProvider;
 import com.fastaccess.provider.scheme.LinkParserHelper;
@@ -126,12 +128,29 @@ public class FeedsViewHolder extends BaseViewHolder<Event> {
                 appendOrganizationEvent(spannableBuilder, eventsModel);
             } else if (type == EventsType.ProjectEvent) {
                 appendProjectCardEvent(spannableBuilder, eventsModel, false);
+            } else if (type == EventsType.DiscussionEvent) {
+                appendDiscussionEvent(spannableBuilder, eventsModel);
             }
             date.setGravity(Gravity.CENTER);
             date.setEventsIcon(type.getDrawableRes());
         }
         title.setText(spannableBuilder);
         date.setText(ParseDateFormat.getTimeAgo(eventsModel.getCreatedAt()));
+    }
+
+    private void appendDiscussionEvent(SpannableBuilder spannableBuilder, Event eventsModel) {
+        DiscussionModel discussion = eventsModel.getPayload().getDiscussion();
+        spannableBuilder.bold(InputHelper.toString(eventsModel.getPayload().getAction()))
+                .append(" ")
+                .bold("discussion")
+                .append(" ")
+                .append(eventsModel.getRepo().getName());
+        if (discussion == null) return;
+        spannableBuilder.bold("#").bold(String.valueOf(discussion.getNumber()));
+        if (!InputHelper.isEmpty(discussion.getTitle())) {
+            description.setText(discussion.getTitle());
+            description.setVisibility(View.VISIBLE);
+        }
     }
 
     private void appendOrganizationEvent(SpannableBuilder spannableBuilder, Event eventsModel) {

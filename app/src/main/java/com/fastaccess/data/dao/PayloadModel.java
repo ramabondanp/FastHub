@@ -51,6 +51,7 @@ public class PayloadModel implements Parcelable {
     public User blockedUser;
     public User organization;
     public User invitation;
+    public DiscussionModel discussion;
 
     @Override public int describeContents() { return 0; }
 
@@ -79,6 +80,7 @@ public class PayloadModel implements Parcelable {
         dest.writeParcelable(this.blockedUser, flags);
         dest.writeParcelable(this.organization, flags);
         dest.writeParcelable(this.invitation, flags);
+        dest.writeParcelable(this.discussion, flags);
     }
 
     protected PayloadModel(Parcel in) {
@@ -106,6 +108,7 @@ public class PayloadModel implements Parcelable {
         this.blockedUser = in.readParcelable(User.class.getClassLoader());
         this.organization = in.readParcelable(User.class.getClassLoader());
         this.invitation = in.readParcelable(User.class.getClassLoader());
+        this.discussion = in.readParcelable(DiscussionModel.class.getClassLoader());
     }
 
     public static final Creator<PayloadModel> CREATOR = new Creator<PayloadModel>() {

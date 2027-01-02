@@ -205,6 +205,12 @@ public class FeedsPresenter extends BasePresenter<FeedsMvp.View> implements Feed
                         url = "https://github.com/" + item.getRepo().getName() + "/pull/" + payloadModel.getPullRequest().getNumber();
                     }
                     SchemeParser.launchUri(v.getContext(), Uri.parse(url), true);
+                } else if (payloadModel.getDiscussion() != null) {
+                    String url = payloadModel.getDiscussion().getHtmlUrl();
+                    if (url == null) {
+                        url = "https://github.com/" + item.getRepo().getName() + "/discussions/" + payloadModel.getDiscussion().getNumber();
+                    }
+                    SchemeParser.launchUri(v.getContext(), Uri.parse(url), true);
                 } else if (payloadModel.getComment() != null) {
                     SchemeParser.launchUri(v.getContext(), Uri.parse(payloadModel.getComment().getHtmlUrl()), true);
                 } else if (item.getType() == EventsType.ReleaseEvent && payloadModel.getRelease() != null) {

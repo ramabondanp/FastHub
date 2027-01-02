@@ -42,6 +42,7 @@
     <string name="organization_event" translatable="false">Organization</string>
     <string name="card_event" translatable="false">Card</string>
     <string name="project_event" translatable="false">Project</string>
+    <string name="discussion_event" translatable="false">Discussion</string>
     <string name="pr_review_event" translatable="false">Pull Request</string>
     <string name="repo_event" translatable="false">Repository</string>
     <string name="email_address" translatable="false">fastaccess.app@gmail.com</string>

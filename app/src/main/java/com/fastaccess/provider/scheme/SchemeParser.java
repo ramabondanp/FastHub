@@ -108,7 +108,7 @@ public class SchemeParser {
             }
         }
         if (data.getPathSegments() != null && !data.getPathSegments().isEmpty()) {
-            if (IGNORED_LIST.contains(data.getPathSegments().get(0)) || isProject(data)) return null;
+            if (IGNORED_LIST.contains(data.getPathSegments().get(0)) || isProject(data) || isDiscussion(data)) return null;
             return getIntentForURI(context, data, showRepoBtn);
         }
         return null;
@@ -317,6 +317,14 @@ public class SchemeParser {
     private static boolean isProject(@NonNull Uri uri) {
         List<String> segments = uri.getPathSegments();
         return segments.size() >= 3 && "projects".equalsIgnoreCase(segments.get(2));
+    }
+
+    /**
+     * Matches {owner}/{repo}/discussions and orgs/{org}/discussions. They open in the browser, because there is no screen for them.
+     */
+    private static boolean isDiscussion(@NonNull Uri uri) {
+        List<String> segments = uri.getPathSegments();
+        return segments.size() >= 3 && "discussions".equalsIgnoreCase(segments.get(2));
     }
 
     @Nullable private static Intent getWiki(@NonNull Context context, @NonNull Uri uri) {
