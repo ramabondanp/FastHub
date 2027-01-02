@@ -10,6 +10,7 @@ import com.fastaccess.data.dao.model.Notification;
 import com.fastaccess.helper.ParseDateFormat;
 import com.fastaccess.helper.PrefGetter;
 import com.fastaccess.helper.RxHelper;
+import com.fastaccess.provider.rest.DiscussionUrlLoader;
 import com.fastaccess.provider.rest.RestProvider;
 import com.fastaccess.provider.tasks.notification.ReadNotificationService;
 import com.fastaccess.ui.base.mvp.BaseMvp;
@@ -33,11 +34,16 @@ public class UnreadNotificationsPresenter extends BasePresenter<UnreadNotificati
         if (v.getId() == R.id.markAsRead) {
             if (item.isUnread()) markAsRead(position, v, item);
         } else {
-            if (item.getSubject() != null && item.getSubject().getUrl() != null) {
+            boolean needsUrl = DiscussionUrlLoader.needsUrl(item);
+            if (needsUrl || item.getSubject() != null && item.getSubject().getUrl() != null) {
                 if (item.isUnread() && !PrefGetter.isMarkAsReadEnabled()) {
                     markAsRead(position, v, item);
                 }
-                if (getView() != null) getView().onClick(item.getSubject().getUrl());
+                if (needsUrl) {
+                    openDiscussion(item);
+                } else if (getView() != null) {
+                    getView().onClick(item.getSubject().getUrl());
+                }
             }
         }
     }
@@ -77,6 +83,15 @@ public class UnreadNotificationsPresenter extends BasePresenter<UnreadNotificati
                     return Observable.just(GroupedNotificationModel.onlyNotifications(response.getItems()));
                 });
         makeRestCall(observable, response -> sendToView(view -> view.onNotifyAdapter(response)));
+    }
+
+    private void openDiscussion(Notification item) {
+        manageViewDisposable(RxHelper.getObservable(DiscussionUrlLoader.load(item))
+                .doOnSubscribe(disposable -> sendToView(view -> view.showProgress(0)))
+                .subscribe(url -> sendToView(view -> {
+                    view.hideProgress();
+                    view.onClick(url);
+                }), Throwable::printStackTrace));
     }
 
     private void markAsRead(int position, View v, Notification item) {

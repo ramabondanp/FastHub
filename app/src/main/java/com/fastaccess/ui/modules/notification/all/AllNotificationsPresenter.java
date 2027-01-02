@@ -11,6 +11,7 @@ import com.fastaccess.data.dao.model.Notification;
 import com.fastaccess.data.dao.model.Repo;
 import com.fastaccess.helper.PrefGetter;
 import com.fastaccess.helper.RxHelper;
+import com.fastaccess.provider.rest.DiscussionUrlLoader;
 import com.fastaccess.provider.rest.RestProvider;
 import com.fastaccess.provider.tasks.notification.ReadNotificationService;
 import com.fastaccess.ui.base.mvp.BaseMvp;
@@ -38,11 +39,16 @@ public class AllNotificationsPresenter extends BasePresenter<AllNotificationsMvp
                     markAsRead(position, v, item);
                 }
             } else {
-                if (item.getSubject() != null && item.getSubject().getUrl() != null) {
+                boolean needsUrl = DiscussionUrlLoader.needsUrl(item);
+                if (needsUrl || item.getSubject() != null && item.getSubject().getUrl() != null) {
                     if (item.isUnread() && !PrefGetter.isMarkAsReadEnabled()) {
                         markAsRead(position, v, item);
                     }
-                    if (getView() != null) getView().onClick(item.getSubject().getUrl());
+                    if (needsUrl) {
+                        openDiscussion(item);
+                    } else if (getView() != null) {
+                        getView().onClick(item.getSubject().getUrl());
+                    }
                 }
             }
         } else {
@@ -54,6 +60,15 @@ public class AllNotificationsPresenter extends BasePresenter<AllNotificationsMvp
                 RepoPagerActivity.startRepoPager(v.getContext(), new NameParser(repo.getUrl()));
             }
         }
+    }
+
+    private void openDiscussion(Notification item) {
+        manageViewDisposable(RxHelper.getObservable(DiscussionUrlLoader.load(item))
+                .doOnSubscribe(disposable -> sendToView(view -> view.showProgress(0)))
+                .subscribe(url -> sendToView(view -> {
+                    view.hideProgress();
+                    view.onClick(url);
+                }), Throwable::printStackTrace));
     }
 
     private void markAsRead(int position, View v, Notification item) {

@@ -79,6 +79,7 @@ public class ActivityHelper {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Intent finalIntent = chooserIntent(context, i, url);
         if (finalIntent != null) {
+            finalIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); // the chooser does not take it over
             try {
                 context.startActivity(finalIntent);
             } catch (ActivityNotFoundException ignored) {

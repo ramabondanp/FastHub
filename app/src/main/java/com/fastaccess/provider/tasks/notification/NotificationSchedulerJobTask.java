@@ -31,6 +31,7 @@ import com.fastaccess.helper.InputHelper;
 import com.fastaccess.helper.ParseDateFormat;
 import com.fastaccess.helper.PrefGetter;
 import com.fastaccess.provider.markdown.MarkDownProvider;
+import com.fastaccess.provider.rest.DiscussionUrlLoader;
 import com.fastaccess.provider.rest.RestProvider;
 import com.fastaccess.ui.modules.notification.NotificationActivity;
 
@@ -133,6 +134,7 @@ public class NotificationSchedulerJobTask extends JobService {
         }
         int accentColor = ContextCompat.getColor(this, R.color.material_blue_700);
         Observable.fromIterable(latest)
+                .concatMapEager(this::getThreadWithUrl)
                 .concatMapEager(this::getThreadWithComment)
                 .subscribeOn(Schedulers.io())
                 .subscribe(custom -> {
@@ -160,6 +162,16 @@ public class NotificationSchedulerJobTask extends JobService {
     @NonNull private static String getUrl(@NonNull Notification thread) {
         if (!InputHelper.isEmpty(thread.getSubject().getUrl())) return thread.getSubject().getUrl();
         return thread.getRepository() != null ? InputHelper.toString(thread.getRepository().getUrl()) : "";
+    }
+
+    private Observable<Notification> getThreadWithUrl(@NonNull Notification thread) {
+        if (!DiscussionUrlLoader.needsUrl(thread)) return Observable.just(thread);
+        return DiscussionUrlLoader.load(thread)
+                .subscribeOn(Schedulers.io())
+                .map(url -> {
+                    thread.getSubject().setUrl(url);
+                    return thread;
+                });
     }
 
     /**

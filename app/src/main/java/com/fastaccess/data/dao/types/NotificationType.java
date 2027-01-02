@@ -9,7 +9,8 @@ import com.fastaccess.R;
 public enum NotificationType {
     PullRequest(R.drawable.ic_pull_requests),
     Issue(R.drawable.ic_issues),
-    Commit(R.drawable.ic_push);
+    Commit(R.drawable.ic_push),
+    Discussion(R.drawable.ic_comment);
 
     int drawableRes;
 
